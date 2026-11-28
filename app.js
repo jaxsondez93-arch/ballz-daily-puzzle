@@ -60,7 +60,7 @@
     SELECTED_INDEX = index;
     const data = PUZZLES[index];
 
-    document.title = `Level #${index + 1} of ${PUZZLES.length} · Falling Ballz`;
+    document.title = `Outshoot — level ${index + 1} of ${PUZZLES.length}`;
     $("the-rank").textContent = `#${index + 1} of ${PUZZLES.length}`;
     $("best-damage").textContent = data.best.damage;
     $("best-total").textContent = data.best.totalHealth;

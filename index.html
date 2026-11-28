@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Today's puzzle &middot; Falling Ballz</title>
-<meta name="description" content="One board, one shot: can you beat an exhaustive search of every possible aim?">
+<title>Outshoot</title>
+<meta name="description" content="14 levels, one shot each: can you out-shoot an exhaustive search of every possible aim?">
 <meta name="theme-color" content="#2f6fdb">
 <style>
 :root { --bg:#0f141b; --card:#171e28; --ink:#e6ebf2; --muted:#9aa6b6; --line:#263040; --accent:#58d6ff; --code:#1e2733; }
@@ -46,22 +46,22 @@ a { color:var(--accent); }
 <body>
 <header class="top"><a href="https://github.com/jaxsondez93-arch/nn-dashboard">&larr; the project this is part of</a></header>
 <main>
-<h1>Today's puzzle</h1>
-<p class="note">The project's solved levels, hardest first by how few of 781 possible aims clear them, one per UTC calendar day (the same board for everyone, everywhere, regardless of your local timezone) — the sequence repeats every 14 days. Today is <span id="the-rank">—</span>. Get the most damage in a single shot. <span id="source-note"></span>.</p>
+<h1>Outshoot</h1>
+<p class="note">14 levels, hardest at the top, built from boards an exhaustive search of all 781 possible aims has already solved. One shot each. Pick a level below, or just play today's featured one: <span id="the-rank">—</span>.</p>
 <section id="missing" class="card" hidden><h2>The game files are missing from this build</h2><p>This page needs the game copied in alongside it; see the project's <a href="https://github.com/jaxsondez93-arch/nn-dashboard/blob/main/docs/PLAY.md">setup notes</a>.</p></section>
+<div class="card">
+  <h2 style="margin:0 0 .5rem;font-size:1.05rem">Choose a level</h2>
+  <p class="note" style="margin:0 0 .7rem">Easiest at the bottom, climbing to hardest at the top. Stars are yours alone — not a shared leaderboard, this page has no server, so there's nothing to compare you against yet. A star only ever gets filled in by a tap finishing on this page; nothing here submits one on its own. (Anyone with devtools could still edit these locally, same as any other browser-stored data — fine for a private record like this, but why a real shared leaderboard would need a server to replay and check each shot, not just trust what a browser reports.)</p>
+  <div id="level-map"></div>
+</div>
+<p id="selected-note"></p>
 <div class="card stats">
   <div><span>Best damage found</span><strong id="best-damage">—</strong> <span class="note">of <span id="best-total">—</span></span></div>
   <div><span>Of 781 possible aims, these many clear it</span><strong id="aims-tried">—</strong></div>
 </div>
-<div class="stage" id="stage"><iframe id="game" src="game/index.html" title="Falling Ballz: today's puzzle" allow="autoplay"></iframe></div>
-<p id="played" class="note" hidden>Come back tomorrow for the next board.</p>
-<div class="card">
-  <h2 style="margin:0 0 .5rem;font-size:1.05rem">Level map</h2>
-  <p class="note" style="margin:0 0 .7rem">All 14 solved levels, easiest at the bottom climbing to hardest at the top. Stars are yours alone — not a shared leaderboard, this page has no server, so there's nothing to compare you against yet. A star only ever gets filled in by a tap finishing on this page; nothing here submits one on its own. (Anyone with devtools could still edit these locally, same as any other browser-stored data — fine for a private record like this, but why a real shared leaderboard would need a server to replay and check each shot, not just trust what a browser reports.)</p>
-  <div id="level-map"></div>
-  <p id="selected-note"></p>
-</div>
-<p class="note">The game "FALLING BALLZ" is shown here and is not part of this project's own source or licence. Your result is kept on this device only; nothing is sent anywhere.</p>
+<div class="stage" id="stage"><iframe id="game" src="game/index.html" title="Outshoot" allow="autoplay"></iframe></div>
+<p id="played" class="note" hidden>Pick another level above, or come back tomorrow for the next featured one.</p>
+<p class="note">The game shown here is "FALLING BALLZ" (Construct 2), not part of this project's own source or licence. Your result is kept on this device only; nothing is sent anywhere.</p>
 </main>
 <div id="status" role="status" aria-live="polite">Loading today's puzzle&hellip;</div>
 <script src="scene.js"></script><script src="app.js"></script>
