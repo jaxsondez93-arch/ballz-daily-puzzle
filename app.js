@@ -1,11 +1,13 @@
-/* The daily rotation picks from the project's own SOLVED levels only (clearingAims >= 1), ordered hardest
-   first by how few of the 781 possible aims actually clear each one. The level map lets a visitor replay any
-   of them, not just today's, and so does the game itself -- every level can be shot as many times as you like;
-   what's recorded is your BEST attempt, not your first or your latest, so trying again can only ever help your
-   score. The game is plain (no ?bot=1), so every tap is the visitor's own: there is no bot here and nothing is
-   automated except placing the board itself, which is also why a star only ever gets filled in by a real tap
-   finishing on this page -- not an unspoofable guarantee (devtools can edit localStorage directly, same as any
-   client-only data), just a true description of the one code path that writes a result. */
+/* Outshoot is built as separate screens -- home, level map, and the game itself -- switched by a tiny hash
+   router (#, #map, #level-N) instead of one long scrolling page holding everything at once, the same shape as
+   a mobile game's navigation. The daily rotation picks from the project's own SOLVED levels only (clearingAims
+   >= 1), ordered hardest first by how few of the 781 possible aims actually clear each one. Every level can be
+   shot as many times as you like; what's recorded is your BEST attempt, not your first or your latest, so
+   trying again can only ever help your score. The game is plain (no ?bot=1), so every tap is the visitor's
+   own: there is no bot here and nothing is automated except placing the board itself, which is also why a star
+   only ever gets filled in by a real tap finishing on this page -- not an unspoofable guarantee (devtools can
+   edit localStorage directly, same as any client-only data), just a true description of the one code path
+   that writes a result. */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -32,11 +34,11 @@
   // CSS; only the scale factor is set here.
   function fitStage() {
     const stage = $("stage"), game = $("game");
+    if (!stage || !game) return;
     const scale = Math.min(1, stage.clientWidth / 480);
     game.style.transform = "scale(" + scale + ")";
   }
   window.addEventListener("resize", fitStage);
-  fitStage();
 
   let PUZZLES = null, TODAY_INDEX = 0, SELECTED_INDEX = 0;
 
@@ -45,38 +47,62 @@
     return dayNumber % puzzles.length;
   }
 
-  // A level picked from the map is remembered in the URL hash (#level-N, 1-based) so the link is shareable and
-  // a reload keeps showing the same board instead of snapping back to today's. An invalid or missing hash falls
-  // back to today's rotation.
-  function resolveSelection(puzzles) {
-    const m = /^#level-(\d+)$/.exec(location.hash);
-    if (m) { const i = Number(m[1]) - 1; if (i >= 0 && i < puzzles.length) return i; }
-    return pickToday(puzzles);
+  /* --- Screens & routing --- a visitor's URL hash is the single source of truth for which screen shows:
+     #            home
+     #map         the level map
+     #level-N     the game, for level N (1-based) -- shareable and survives a reload, unlike in-memory state. */
+  function showScreen(name) {
+    ["home", "map", "game"].forEach((s) => $("screen-" + s).classList.toggle("active", s === name));
+  }
+
+  function route() {
+    const h = location.hash;
+    const m = /^#level-(\d+)$/.exec(h);
+    if (m) {
+      const i = Number(m[1]) - 1;
+      if (i >= 0 && i < PUZZLES.length) { showScreen("game"); loadPuzzle(i); return; }
+    }
+    if (h === "#map") { showScreen("map"); renderLevelMap(); return; }
+    showScreen("home");
+    renderHome();
+  }
+
+  function renderHome() {
+    const earned = PUZZLES.reduce((s, p) => s + starsFor(savedResult(p.id), p.best), 0);
+    $("home-star-total").textContent = `${earned} of ${PUZZLES.length * 3} stars`;
   }
 
   async function main() {
     try { PUZZLES = await (await fetch("puzzles.json")).json(); }
     catch (e) { say("Could not load the puzzle list (puzzles.json): " + e.message); return; }
-
     TODAY_INDEX = pickToday(PUZZLES);
-    SELECTED_INDEX = resolveSelection(PUZZLES);
-    renderLevelMap();
-    await loadPuzzle(SELECTED_INDEX);
+
+    $("home-play-today").addEventListener("click", () => { location.hash = "#level-" + (TODAY_INDEX + 1); });
+    $("home-choose").addEventListener("click", () => { location.hash = "#map"; });
+    $("map-back").addEventListener("click", () => { location.hash = ""; });
+    $("game-back").addEventListener("click", () => { location.hash = "#map"; });
+    $("back-to-map").addEventListener("click", () => { location.hash = "#map"; });
+    $("play-again").addEventListener("click", playAgain);
+    window.addEventListener("hashchange", route);
+
+    route();
   }
 
   async function loadPuzzle(index) {
     SELECTED_INDEX = index;
     const data = PUZZLES[index];
+    const game = $("game");
+    game.src = game.src; // Construct 2 only resets to its own Start/Play screen on a fresh load of the iframe itself
+    fitStage();
 
     document.title = `Outshoot — level ${index + 1} of ${PUZZLES.length}`;
-    $("the-rank").textContent = `#${index + 1} of ${PUZZLES.length}`;
+    $("the-rank").textContent = `Level #${index + 1} of ${PUZZLES.length}`;
     $("best-damage").textContent = data.best.damage;
     $("best-total").textContent = data.best.totalHealth;
     $("aims-tried").textContent = data.best.clearingAims.toLocaleString() + " of " + data.best.aimsTried.toLocaleString();
-    $("source-note").textContent = data.source;
     $("selected-note").textContent = index === TODAY_INDEX
-      ? "This is today's featured level."
-      : `You're replaying level #${index + 1}. Today's featured level is #${TODAY_INDEX + 1}.`;
+      ? "Today's featured level."
+      : `Today's featured level is #${TODAY_INDEX + 1}.`;
     $("played").hidden = true;
 
     const saved = savedResult(data.id);
@@ -134,7 +160,6 @@
         const kept = saveIfBetter(data.id, result);
         showResult(result, kept, data);
         $("your-best").textContent = kept.damage !== null ? kept.damage + " of " + data.best.totalHealth : "not played yet";
-        renderLevelMap();
       }
     }, 400);
   }
@@ -156,11 +181,7 @@
     say(`Done: you dealt ${result.damage} damage, out of ${total} total on the board. ${verdict} ${line}Play again any time — your best is what's kept.`);
   }
 
-  function playAgain() {
-    const game = $("game");
-    game.src = game.src; // Construct 2 only resets to its Start/Play screen on a fresh load of the iframe itself
-    loadPuzzle(SELECTED_INDEX);
-  }
+  function playAgain() { loadPuzzle(SELECTED_INDEX); }
 
   const STAR_PATH = "M12 2l2.9 6.26 6.9.6-5.2 4.6 1.6 6.78L12 16.9l-6.2 3.34 1.6-6.78-5.2-4.6 6.9-.6z";
   function starIcon(filled) {
@@ -203,15 +224,10 @@
 
     mount.innerHTML = svg + nodes;
     mount.querySelectorAll(".level-node").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const i = Number(btn.dataset.index);
-        location.hash = "#level-" + (i + 1);
-        location.reload();
-      });
+      btn.addEventListener("click", () => { location.hash = "#level-" + (Number(btn.dataset.index) + 1); });
     });
   }
 
-  $("play-again").addEventListener("click", playAgain);
   fetch("game/index.html", { method: "HEAD" }).then((r) => { if (!r.ok) throw 0; }).catch(() => { $("missing").hidden = false; $("stage").hidden = true; });
   main();
 })();
