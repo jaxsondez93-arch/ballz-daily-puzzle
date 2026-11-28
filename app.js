@@ -19,15 +19,26 @@
   function savedResult(puzzleId) { try { const s = localStorage.getItem(resultKey(puzzleId)); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
   function saveIfBetter(puzzleId, result) {
     const prior = savedResult(puzzleId);
-    if (prior && prior.damage !== null && (result.damage === null || result.damage <= prior.damage)) return prior;
+    if (prior && prior.damage !== null) {
+      if (result.damage === null) return prior;
+      if (result.damage < prior.damage) return prior;
+      // An equal-damage replay that also got the pickup upgrades the saved record (the pickup is strictly a
+      // bonus on top of damage, never a reason to lose a saved result over), anything else keeps the old one.
+      if (result.damage === prior.damage && !(result.gotPickup && !prior.gotPickup)) return prior;
+    }
     try { localStorage.setItem(resultKey(puzzleId), JSON.stringify(result)); } catch (e) { /* private window or full storage: this attempt still shows once */ }
     return result;
   }
+  // Stars are thirds of the board's total health, not of the solver's own best (a board the solver can't fully
+  // clear would otherwise make 3 stars unreachable): 0 below a third, 1 at a third, 2 at two-thirds, 3 only for
+  // clearing the board completely (nothing left). Getting the pickup ("the extra ball") is a separate bonus,
+  // shown by coloring the earned stars blue instead of gold -- it never changes how many stars are earned.
   function starsFor(result, best) {
     if (!result || result.damage === null) return 0;
-    if (result.damage >= best.damage) return 3;
-    if (result.damage >= best.damage * 0.66) return 2;
-    return result.damage > 0 ? 1 : 0;
+    if (result.damage >= best.totalHealth) return 3;
+    if (result.damage >= best.totalHealth * (2 / 3)) return 2;
+    if (result.damage >= best.totalHealth * (1 / 3)) return 1;
+    return 0;
   }
 
   // The game iframe is always 480x853 (its own native size, matching every aim coordinate on this page);
@@ -78,6 +89,7 @@
   function showScreen(name) { SCREENS.forEach((s) => $("screen-" + s).classList.toggle("active", s === name)); }
 
   function route() {
+    if (!PUZZLES) { showScreen("splash"); return; } // still loading puzzles.json -- re-run once it resolves
     const h = location.hash;
     let m = /^#level-(\d+)$/.exec(h);
     if (m) {
@@ -115,24 +127,32 @@
     });
   }
 
-  async function main() {
-    try { PUZZLES = await (await fetch("puzzles.json")).json(); }
-    catch (e) { say("Could not load the puzzle list (puzzles.json): " + e.message); return; }
-    TODAY_INDEX = pickToday(PUZZLES);
-
+  // Every button is wired immediately, with no dependency on puzzles.json having loaded yet -- a slow or failed
+  // fetch should never leave navigation (starting with the splash screen's own "tap to play") silently dead.
+  // Anything that actually needs the puzzle list checks PUZZLES itself and no-ops with a message if it isn't
+  // there yet, rather than the handler never having been attached at all.
+  function whenReady(fn) { if (!PUZZLES) { say("Still loading the puzzle list — try again in a moment."); return; } fn(); }
+  function wireNav() {
     $("splash-tap").addEventListener("click", () => { location.hash = "#menu"; });
     $("splash-tap").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); location.hash = "#menu"; } });
-    $("home-play-today").addEventListener("click", () => { location.hash = "#level-" + (TODAY_INDEX + 1); });
+    $("home-play-today").addEventListener("click", () => whenReady(() => { location.hash = "#level-" + (TODAY_INDEX + 1); }));
     $("home-choose").addEventListener("click", () => { location.hash = "#sections"; });
     $("sections-back").addEventListener("click", () => { location.hash = "#menu"; });
     $("map-back").addEventListener("click", () => { location.hash = "#sections"; });
-    $("game-back").addEventListener("click", () => { location.hash = "#section-" + worldOf(SELECTED_INDEX).balls; });
-    $("result-next").addEventListener("click", goToNextLevel);
-    $("result-replay").addEventListener("click", () => { showScreen("game"); loadPuzzle(SELECTED_INDEX); });
-    $("result-map").addEventListener("click", () => { location.hash = "#section-" + worldOf(SELECTED_INDEX).balls; });
+    $("game-back").addEventListener("click", () => whenReady(() => { location.hash = "#section-" + worldOf(SELECTED_INDEX).balls; }));
+    $("result-next").addEventListener("click", () => whenReady(goToNextLevel));
+    $("result-replay").addEventListener("click", () => whenReady(() => { showScreen("game"); loadPuzzle(SELECTED_INDEX); }));
+    $("result-map").addEventListener("click", () => whenReady(() => { location.hash = "#section-" + worldOf(SELECTED_INDEX).balls; }));
     window.addEventListener("hashchange", route);
+  }
 
-    route();
+  async function main() {
+    wireNav();
+    route(); // shows the splash screen at once; screens that need PUZZLES show a loading note until it arrives
+    try { PUZZLES = await (await fetch("puzzles.json")).json(); }
+    catch (e) { say("Could not load the puzzle list (puzzles.json): " + e.message); return; }
+    TODAY_INDEX = pickToday(PUZZLES);
+    route(); // re-run once the data is in, in case the visitor already navigated past the splash screen
   }
 
   function goToNextLevel() {
@@ -181,10 +201,14 @@
     for (const b of r.types_by_index[11].instances) map.set(b.uid, b.instance_vars[0]);
     return map;
   }
+  // Pickups (type index 22, same as scene.js's own inject()) are plain objects with no id to track individually,
+  // but a level only ever has zero or one on the board, so a simple before/after count tells us it was collected.
+  function pickupCount() { return document.getElementById("game").contentWindow.cr_getC2Runtime().types_by_index[22].instances.length; }
 
   function watchForShot(data) {
     let seen = false, quietSince = null;
     const before = blocksByUid();
+    const pickupsBefore = (() => { try { return pickupCount(); } catch (e) { return 0; } })();
     say("Playing out your shot… this can take a little while with several balls -- the board does not move on until every one has landed.");
     const poll = setInterval(() => {
       let settled, n9;
@@ -208,12 +232,13 @@
       else { quietSince = null; }
       if (quietNow && Date.now() - quietSince >= 1500) {
         clearInterval(poll);
-        let damage = null;
+        let damage = null, gotPickup = false;
         try {
           const after = blocksByUid(); damage = 0;
           for (const [uid, hp0] of before) damage += hp0 - (after.has(uid) ? after.get(uid) : 0);
+          gotPickup = pickupsBefore > pickupCount();
         } catch (e) { /* game may have moved to another screen (a block reached the line) */ }
-        const result = { damage, at: new Date().toISOString() };
+        const result = { damage, gotPickup, at: new Date().toISOString() };
         const kept = saveIfBetter(data.id, result);
         showResultScreen(result, kept, data);
       }
@@ -221,8 +246,14 @@
   }
 
   const STAR_PATH = "M12 2l2.9 6.26 6.9.6-5.2 4.6 1.6 6.78L12 16.9l-6.2 3.34 1.6-6.78-5.2-4.6 6.9-.6z";
-  function starIcon(filled, pending) {
-    return `<svg viewBox="0 0 24 24" class="${pending ? "pending" : ""}"><defs><linearGradient id="g${filled}${pending ? 1 : 0}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${filled ? "#ffe17a" : "#efe6d2"}"/><stop offset="1" stop-color="${filled ? "#ffb62e" : "#d8cdb8"}"/></linearGradient></defs><path fill="url(#g${filled}${pending ? 1 : 0})" stroke="${filled ? "#b8720f" : "#bfae8e"}" stroke-width="1" d="${STAR_PATH}"/></svg>`;
+  let starIconSeq = 0;
+  // Blue stars mean "and you also got the pickup" -- a bonus on top of the star count itself, never a reason a
+  // star count changes, so it's purely a color swap on whatever stars were already earned.
+  function starIcon(filled, pending, blue) {
+    const id = "g" + starIconSeq++;
+    const top = !filled ? "#efe6d2" : blue ? "#8fd8ff" : "#ffe17a", bottom = !filled ? "#d8cdb8" : blue ? "#1f8fd6" : "#ffb62e";
+    const stroke = !filled ? "#bfae8e" : blue ? "#0d5e92" : "#b8720f";
+    return `<svg viewBox="0 0 24 24" class="${pending ? "pending" : ""}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs><path fill="url(#${id})" stroke="${stroke}" stroke-width="1" d="${STAR_PATH}"/></svg>`;
   }
 
   function showResultScreen(result, best, data) {
