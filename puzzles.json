@@ -1,0 +1,509 @@
+[
+ {
+  "id": 30,
+  "turn": 31,
+  "scene": {
+   "balls": 4,
+   "blocks": [
+    [
+     560.7,
+     1074,
+     6
+    ],
+    [
+     509,
+     1200,
+     9
+    ]
+   ],
+   "pickups": [],
+   "health": 9,
+   "counter": 2,
+   "pickupTimer": 3
+  },
+  "best": {
+   "damage": 8,
+   "totalHealth": 15,
+   "cleared": false,
+   "aimsTried": 781,
+   "clearingAims": 0
+  },
+  "source": "the furthest board a brute-force search (every one of 781 aims, the same real-physics simulator the project's bot uses) has not found a one-shot clear for yet"
+ },
+ {
+  "id": 12,
+  "turn": 13,
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     399.8,
+     1084,
+     2
+    ],
+    [
+     530.4,
+     1200,
+     3
+    ]
+   ],
+   "pickups": [
+    [
+     123.6,
+     1200
+    ]
+   ],
+   "health": 3,
+   "counter": 2
+  },
+  "best": {
+   "damage": 5,
+   "totalHealth": 5,
+   "cleared": true,
+   "aimsTried": 781,
+   "clearingAims": 1
+  },
+  "source": "turn 13 of the project's board tree -- 1 of 781 possible aims clear it"
+ },
+ {
+  "id": 14,
+  "turn": 15,
+  "scene": {
+   "balls": 2,
+   "blocks": [
+    [
+     449.2,
+     1074,
+     1
+    ],
+    [
+     248.1,
+     1200,
+     4
+    ],
+    [
+     509.1,
+     1200,
+     4
+    ]
+   ],
+   "pickups": [],
+   "health": 4,
+   "counter": 1,
+   "pickupTimer": 2
+  },
+  "best": {
+   "damage": 9,
+   "totalHealth": 9,
+   "cleared": true,
+   "aimsTried": 781,
+   "clearingAims": 1
+  },
+  "source": "turn 15 of the project's board tree -- 1 of 781 possible aims clear it"
+ },
+ {
+  "id": 16,
+  "turn": 17,
+  "scene": {
+   "balls": 2,
+   "blocks": [
+    [
+     208,
+     1210,
+     5
+    ],
+    [
+     359.9,
+     1210,
+     5
+    ],
+    [
+     516.5,
+     1210,
+     5
+    ]
+   ],
+   "pickups": [],
+   "health": 5,
+   "counter": 0,
+   "pickupTimer": 4
+  },
+  "best": {
+   "damage": 15,
+   "totalHealth": 15,
+   "cleared": true,
+   "aimsTried": 781,
+   "clearingAims": 1
+  },
+  "source": "turn 17 of the project's board tree -- 1 of 781 possible aims clear it"
+ },
+ {
+  "id": 19,
+  "turn": 20,
+  "scene": {
+   "balls": 2,
+   "blocks": [
+    [
+     210.7,
+     1200,
+     6
+    ]
+   ],
+   "pickups": [
+    [
+     477,
+     1200
+    ]
+   ],
+   "health": 6,
+   "counter": 0
+  },
+  "best": {
+   "damage": 6,
+   "totalHealth": 6,
+   "cleared": true,
+   "aimsTried": 781,
+   "clearingAims": 1
+  },
+  "source": "turn 20 of the project's board tree -- 1 of 781 possible aims clear it"
+ },
+ {
+  "id": 18,
+  "turn": 19,
+  "scene": {
+   "balls": 2,
+   "blocks": [
+    [
+     482.6,
+     1074,
+     1
+    ],
+    [
+     173.2,
+     1210,
+     5
+    ],
+    [
+     358.2,
+     1210,
+     5
+    ],
+    [
+     635.6,
+     1210,
+     5
+    ]
+   ],
+   "pickups": [],
+   "health": 5,
+   "counter": 2,
+   "pickupTimer": 6
+  },
+  "best": {
+   "damage": 16,
+   "totalHealth": 16,
+   "cleared": true,
+   "aimsTried": 781,
+   "clearingAims": 2
+  },
+  "source": "turn 19 of the project's board tree -- 2 of 781 possible aims clear it"
+ },
+ {
+  "id": 0,
+  "turn": 1,
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     570,
+     1032,
+     1
+    ],
+    [
+     83,
+     963,
+     1
+    ],
+    [
+     236,
+     753,
+     1
+    ],
+    [
+     502,
+     792,
+     1
+    ],
+    [
+     627,
+     588,
+     1
+    ],
+    [
+     628,
+     718,
+     1
+    ]
+   ],
+   "pickups": []
+  },
+  "best": {
+   "damage": 6,
+   "totalHealth": 6,
+   "cleared": true,
+   "aimsTried": 781,
+   "clearingAims": 4
+  },
+  "source": "turn 1 of the project's board tree -- 4 of 781 possible aims clear it"
+ },
+ {
+  "id": 26,
+  "turn": 27,
+  "scene": {
+   "balls": 3,
+   "blocks": [
+    [
+     402.4,
+     1074,
+     2
+    ],
+    [
+     218.7,
+     1200,
+     8
+    ]
+   ],
+   "pickups": [
+    [
+     432.7,
+     1200
+    ]
+   ],
+   "health": 8,
+   "counter": 1
+  },
+  "best": {
+   "damage": 10,
+   "totalHealth": 10,
+   "cleared": true,
+   "aimsTried": 781,
+   "clearingAims": 4
+  },
+  "source": "turn 27 of the project's board tree -- 4 of 781 possible aims clear it"
+ },
+ {
+  "id": 2,
+  "turn": 3,
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     143.2,
+     1074,
+     1
+    ],
+    [
+     109.8,
+     1210,
+     1
+    ],
+    [
+     352.9,
+     1210,
+     1
+    ],
+    [
+     600.9,
+     1210,
+     1
+    ]
+   ],
+   "pickups": []
+  },
+  "best": {
+   "damage": 4,
+   "totalHealth": 4,
+   "cleared": true,
+   "aimsTried": 781,
+   "clearingAims": 7
+  },
+  "source": "turn 3 of the project's board tree -- 7 of 781 possible aims clear it"
+ },
+ {
+  "id": 15,
+  "turn": 16,
+  "scene": {
+   "balls": 2,
+   "blocks": [
+    [
+     188.9,
+     1200,
+     4
+    ],
+    [
+     374.9,
+     1200,
+     4
+    ]
+   ],
+   "pickups": [],
+   "health": 4,
+   "counter": 2,
+   "pickupTimer": 3
+  },
+  "best": {
+   "damage": 8,
+   "totalHealth": 8,
+   "cleared": true,
+   "aimsTried": 781,
+   "clearingAims": 23
+  },
+  "source": "turn 16 of the project's board tree -- 23 of 781 possible aims clear it"
+ },
+ {
+  "id": 3,
+  "turn": 4,
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     160.6,
+     1210,
+     1
+    ],
+    [
+     390.6,
+     1210,
+     1
+    ],
+    [
+     532.3,
+     1210,
+     1
+    ]
+   ],
+   "pickups": []
+  },
+  "best": {
+   "damage": 3,
+   "totalHealth": 3,
+   "cleared": true,
+   "aimsTried": 781,
+   "clearingAims": 47
+  },
+  "source": "turn 4 of the project's board tree -- 47 of 781 possible aims clear it"
+ },
+ {
+  "id": 4,
+  "turn": 5,
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     173.1,
+     1200,
+     1
+    ],
+    [
+     508.5,
+     1200,
+     1
+    ]
+   ],
+   "pickups": []
+  },
+  "best": {
+   "damage": 2,
+   "totalHealth": 2,
+   "cleared": true,
+   "aimsTried": 781,
+   "clearingAims": 68
+  },
+  "source": "turn 5 of the project's board tree -- 68 of 781 possible aims clear it"
+ },
+ {
+  "id": 9,
+  "turn": 10,
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     315.9,
+     1074,
+     1
+    ],
+    [
+     153.9,
+     1200,
+     2
+    ]
+   ],
+   "pickups": [],
+   "health": 2,
+   "counter": 2,
+   "pickupTimer": 4
+  },
+  "best": {
+   "damage": 3,
+   "totalHealth": 3,
+   "cleared": true,
+   "aimsTried": 781,
+   "clearingAims": 72
+  },
+  "source": "turn 10 of the project's board tree -- 72 of 781 possible aims clear it"
+ },
+ {
+  "id": 5,
+  "turn": 6,
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     490.5,
+     1200,
+     1
+    ]
+   ],
+   "pickups": []
+  },
+  "best": {
+   "damage": 1,
+   "totalHealth": 1,
+   "cleared": true,
+   "aimsTried": 781,
+   "clearingAims": 96
+  },
+  "source": "turn 6 of the project's board tree -- 96 of 781 possible aims clear it"
+ },
+ {
+  "id": 6,
+  "turn": 7,
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     227.1,
+     1200,
+     1
+    ],
+    [
+     526.6,
+     1200,
+     1
+    ]
+   ],
+   "pickups": [],
+   "health": 1,
+   "counter": 2,
+   "pickupTimer": 1
+  },
+  "best": {
+   "damage": 2,
+   "totalHealth": 2,
+   "cleared": true,
+   "aimsTried": 781,
+   "clearingAims": 208
+  },
+  "source": "turn 7 of the project's board tree -- 208 of 781 possible aims clear it"
+ }
+]

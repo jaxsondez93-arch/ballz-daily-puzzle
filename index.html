@@ -23,20 +23,35 @@ p.note { color:var(--muted); font-size:.92rem; }
 a { color:var(--accent); }
 #missing, #played { display:none; }
 #missing:not([hidden]), #played:not([hidden]) { display:block; }
+table.scores { width:100%; border-collapse:collapse; font-size:.88rem; }
+table.scores th, table.scores td { text-align:left; padding:.4rem .5rem; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; }
+table.scores th { color:var(--muted); font-weight:600; font-size:.74rem; text-transform:uppercase; letter-spacing:.04em; }
+table.scores tr.today td { color:var(--accent); font-weight:600; }
+table.scores td.muted { color:var(--muted); font-style:italic; }
+table.scores td.hit { color:#5be08a; font-weight:600; }
+.table-wrap { overflow-x:auto; }
 </style></head>
 <body>
 <header class="top"><a href="https://github.com/jaxsondez93-arch/nn-dashboard">&larr; the project this is part of</a></header>
 <main>
 <h1>Today's puzzle</h1>
-<p class="note">One fixed board for everyone, <span id="the-date">—</span>. Get the most damage in a single shot. <span id="source-note"></span>.</p>
+<p class="note">The project's solved levels, hardest first by how few of 781 possible aims clear them, one per day: today is <span id="the-rank">—</span>. Get the most damage in a single shot. <span id="source-note"></span>.</p>
 <section id="missing" class="card" hidden><h2>The game files are missing from this build</h2><p>This page needs the game copied in alongside it; see the project's <a href="https://github.com/jaxsondez93-arch/nn-dashboard/blob/main/docs/PLAY.md">setup notes</a>.</p></section>
 <div class="card stats">
   <div><span>Best damage found</span><strong id="best-damage">—</strong> <span class="note">of <span id="best-total">—</span></span></div>
-  <div><span>Aims an exhaustive search tried</span><strong id="aims-tried">—</strong></div>
+  <div><span>Of 781 possible aims, these many clear it</span><strong id="aims-tried">—</strong></div>
 </div>
 <div class="stage" id="stage"><iframe id="game" src="game/index.html" title="Falling Ballz: today's puzzle" allow="autoplay"></iframe></div>
 <p id="played" class="note" hidden>Come back tomorrow for the next board.</p>
-<p class="note">The game "FALLING BALLZ" is shown here and is not part of this project's own source or licence. Your result is kept on this device only (nothing is sent anywhere); there is no leaderboard yet.</p>
+<div class="card">
+  <h2 style="margin:0 0 .5rem;font-size:1.05rem">Your scores</h2>
+  <p class="note" style="margin:0 0 .7rem">Not a shared leaderboard — this page has no server, so there's nothing to compare you against yet. What's real: every row below only ever gets filled in by an actual tap on this page, never automatically, so it's a true record of your own play.</p>
+  <div class="table-wrap"><table class="scores">
+    <thead><tr><th>Puzzle</th><th>Best known</th><th>Your damage</th></tr></thead>
+    <tbody id="scores-body"></tbody>
+  </table></div>
+</div>
+<p class="note">The game "FALLING BALLZ" is shown here and is not part of this project's own source or licence. Your result is kept on this device only; nothing is sent anywhere.</p>
 </main>
 <div id="status" role="status" aria-live="polite">Loading today's puzzle&hellip;</div>
 <script src="scene.js"></script><script src="app.js"></script>

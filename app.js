@@ -1,16 +1,20 @@
-/* Today's puzzle: build the one fixed board from puzzle.json into the real game, then just watch. The game is plain (no ?bot=1),
-   so every tap is the visitor's own -- there is no bot here and nothing is automated except placing the board itself. */
+/* The daily puzzle rotates through the project's own solved levels, ordered hardest-first by how many of the
+   781 possible aims actually clear each one (today's board -- the frontier nothing has cleared yet -- sits at
+   the very top with 0). The game is plain (no ?bot=1), so every tap is the visitor's own: there is no bot here
+   and nothing is automated except placing the board itself, which is also what makes the score list beneath it
+   a record of real human shots only -- there is no code path on this page that can submit one on its own. */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
   const say = (s) => { $("status").textContent = s; };
 
-  function resultKey(date) { return "nn-daily-result-" + date; }
+  function resultKey(puzzleId) { return "nn-daily-result-" + puzzleId; }
+  function savedResult(puzzleId) { try { const s = localStorage.getItem(resultKey(puzzleId)); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
 
   // The game iframe is always 480x853 (its own native size, matching every aim coordinate on this page);
   // below that width it must be scaled down visually and for hit-testing, or the right/bottom edge of the
-  // board -- including real aim pixels like today's best, 439,181 -- is clipped by .stage's overflow and
-  // cannot be tapped at all. transform-origin is already 0 0 in CSS; only the scale factor is set here.
+  // board is clipped by .stage's overflow and cannot be tapped at all. transform-origin is already 0 0 in
+  // CSS; only the scale factor is set here.
   function fitStage() {
     const stage = $("stage"), game = $("game");
     const scale = Math.min(1, stage.clientWidth / 480);
@@ -19,23 +23,34 @@
   window.addEventListener("resize", fitStage);
   fitStage();
 
-  async function main() {
-    let data;
-    try { data = await (await fetch("puzzle.json")).json(); }
-    catch (e) { say("Could not load today's puzzle (puzzle.json): " + e.message); return; }
+  let PUZZLES = null, TODAY_INDEX = 0;
 
-    document.title = `Today's puzzle (${data.date}) · Falling Ballz`;
-    $("the-date").textContent = data.date;
+  function pickToday(puzzles) {
+    const dayNumber = Math.floor(Date.now() / 86400000); // days since the Unix epoch, same for everyone on the same UTC day
+    return dayNumber % puzzles.length;
+  }
+
+  async function main() {
+    try { PUZZLES = await (await fetch("puzzles.json")).json(); }
+    catch (e) { say("Could not load the puzzle list (puzzles.json): " + e.message); return; }
+
+    TODAY_INDEX = pickToday(PUZZLES);
+    const data = PUZZLES[TODAY_INDEX];
+
+    document.title = `Today's puzzle (#${TODAY_INDEX + 1} of ${PUZZLES.length}) · Falling Ballz`;
+    $("the-rank").textContent = `#${TODAY_INDEX + 1} of ${PUZZLES.length}`;
     $("best-damage").textContent = data.best.damage;
     $("best-total").textContent = data.best.totalHealth;
-    $("aims-tried").textContent = data.best.aimsTried.toLocaleString();
+    $("aims-tried").textContent = data.best.clearingAims.toLocaleString() + " of " + data.best.aimsTried.toLocaleString();
     $("source-note").textContent = data.source;
 
-    const saved = localStorage.getItem(resultKey(data.date));
-    if (saved) { showResult(JSON.parse(saved), data, true); return; }
+    renderScores();
+
+    const saved = savedResult(data.id);
+    if (saved) { showResult(saved, data, true); return; }
 
     try {
-      const v = NNScene.validate(data.scene);                 // puzzle.json's blocks are plain [x, y, hp]; validate() assigns the ids build() needs
+      const v = NNScene.validate(data.scene);                 // puzzles.json's blocks are plain [x, y, hp]; validate() assigns the ids build() needs
       if (v.errors) throw new Error(v.errors.join(" "));
       say("Press Play on the game below to begin.");
       await NNScene.buildWhenReady(v.scene, () => say("Press Play on the game below to begin."));
@@ -58,7 +73,7 @@
   function watchForShot(data) {
     let seen = false, quietSince = null;
     const before = blocksByUid();
-    say("Playing out your shot\u2026 this can take a little while with several balls -- the board does not move on until every one has landed.");
+    say("Playing out your shot… this can take a little while with several balls -- the board does not move on until every one has landed.");
     const poll = setInterval(() => {
       let settled, n9;
       try {
@@ -83,8 +98,9 @@
           for (const [uid, hp0] of before) damage += hp0 - (after.has(uid) ? after.get(uid) : 0);
         } catch (e) { /* game may have moved to another screen (a block reached the line) */ }
         const result = { damage, at: new Date().toISOString() };
-        try { localStorage.setItem(resultKey(data.date), JSON.stringify(result)); } catch (e) { /* private window or full storage: the result still shows this once */ }
+        try { localStorage.setItem(resultKey(data.id), JSON.stringify(result)); } catch (e) { /* private window or full storage: the result still shows this once */ }
         showResult(result, data, false);
+        renderScores();
       }
     }, 400);
   }
@@ -103,6 +119,27 @@
       ? `That is MORE damage than the best of all ${data.best.aimsTried.toLocaleString()} aims the search tried. You found something it missed.`
       : `The best any of ${data.best.aimsTried.toLocaleString()} tried aims found was ${best}.`;
     say(`${fromStorage ? "Your recorded shot" : "Done"}: you dealt ${result.damage} damage, out of ${total} total on the board. ${verdict}`);
+  }
+
+  /* Your scores, not a shared leaderboard: this page has no server, so there is nowhere to send a result and
+     nothing to compare against other people's devices. What is real: every row here reflects an actual tap on
+     this page (watchForShot only ever runs after a real Play press and a real aim), so it is a true record of
+     human play, just a personal one -- not a claim about anyone else's. */
+  function renderScores() {
+    const tbody = $("scores-body");
+    tbody.innerHTML = "";
+    PUZZLES.forEach((p, i) => {
+      const r = savedResult(p.id);
+      const tr = document.createElement("tr");
+      if (i === TODAY_INDEX) tr.className = "today";
+      const rank = document.createElement("td"); rank.textContent = "#" + (i + 1); tr.appendChild(rank);
+      const best = document.createElement("td"); best.textContent = p.best.damage + " / " + p.best.totalHealth; tr.appendChild(best);
+      const yours = document.createElement("td");
+      if (r && r.damage !== null) { yours.textContent = r.damage; if (r.damage >= p.best.damage) yours.className = "hit"; }
+      else { yours.textContent = i === TODAY_INDEX ? "play it below" : "not played yet"; yours.className = "muted"; }
+      tr.appendChild(yours);
+      tbody.appendChild(tr);
+    });
   }
 
   fetch("game/index.html", { method: "HEAD" }).then((r) => { if (!r.ok) throw 0; }).catch(() => { $("missing").hidden = false; $("stage").hidden = true; });
