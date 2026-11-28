@@ -1,0 +1,4 @@
+FALLING BALLZ (Construct 2 HTML5 export): game files shown here at the site owner's request, who has stated redistribution is permitted.
+These files are NOT part of this project's own source and are NOT covered by its licence. No licence for them is claimed here.
+Changes made for hosting: the portal script tag (../../next/next-adapter.js) was removed from index.html, and a blank 1x1 loading-logo.png was added because the game's loader requests that file and it was not among the files. Nothing else was modified.
+To request removal, open an issue on this repository.
