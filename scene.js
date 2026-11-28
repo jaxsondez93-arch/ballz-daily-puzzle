@@ -301,10 +301,21 @@
     return new Promise((resolve, reject) => {
       const t0 = Date.now();
       const tick = () => {
-        if (layout() === "Game") { try { inject(scene); resolve(); } catch (e) { reject(e); } return; }
+        if (layout() === "Game") { settleThenInject(); return; }
         if (Date.now() - t0 > 120000) { reject(new Error("still waiting for the game screen after 2 minutes")); return; }
         if (onWaiting) onWaiting();
         setTimeout(tick, 200);
+      };
+      // Reaching the Game layout and the game having finished generating its OWN default starting row are not
+      // the same moment -- that generation runs a little after the layout itself switches, same as enterGame()
+      // already has to wait out for the bot's own path. Injecting right on the layout change (the previous bug
+      // here) wins the race for exactly one frame and then the game's own default board overwrites it.
+      let last = "", since = Date.now();
+      const settleThenInject = () => {
+        const now = JSON.stringify(readBoard().blocks);
+        if (now !== last) { last = now; since = Date.now(); }
+        if (Date.now() - since >= 1500) { try { inject(scene); resolve(); } catch (e) { reject(e); } return; }
+        setTimeout(settleThenInject, 150);
       };
       tick();
     });
