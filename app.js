@@ -19,7 +19,7 @@
   // the wrong level's total) -- bumping the storage key makes every old, possibly-wrong result invisible rather
   // than trying to guess which saved numbers were ever actually correct. Scores made from here on use the fixed
   // logic throughout.
-  function resultKey(puzzleId) { return "nn-daily-result-v2-" + puzzleId; }
+  function resultKey(puzzleId) { return "nn-daily-result-v3-" + puzzleId; }
   function savedResult(puzzleId) { try { const s = localStorage.getItem(resultKey(puzzleId)); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
   function saveIfBetter(puzzleId, result) {
     const prior = savedResult(puzzleId);
