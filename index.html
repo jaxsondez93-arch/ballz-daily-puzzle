@@ -1,9 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Outshoot</title>
 <meta name="description" content="14 levels, one shot each: can you out-shoot an exhaustive search of every possible aim?">
-<meta name="theme-color" content="#2f6fdb">
+<meta name="theme-color" content="#0f141b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
 <style>
 :root { --bg:#0f141b; --card:#171e28; --ink:#e6ebf2; --muted:#9aa6b6; --line:#263040; --accent:#58d6ff; --code:#1e2733; }
 * { box-sizing:border-box; }
@@ -65,4 +68,5 @@ a { color:var(--accent); }
 </main>
 <div id="status" role="status" aria-live="polite">Loading today's puzzle&hellip;</div>
 <script src="scene.js"></script><script src="app.js"></script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 </body></html>
