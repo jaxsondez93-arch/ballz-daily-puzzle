@@ -176,12 +176,19 @@
   // branding and instruction, never the embedded game's.
   function curtain(show) { $("board-curtain").hidden = !show; }
   function disguise(show) { $("start-disguise").hidden = !show; }
+  // This watcher's only job is the hand-off at the Start screen -- show the disguise there, and the moment
+  // layout leaves "Start" (the real tap happened), show the curtain and STOP. It must not keep running through
+  // the rest of "Game": that layout value covers both "just arrived, old default board still up" and "fully
+  // settled, waiting on your shot" indefinitely, and a watcher that re-asserts curtain(true) on every tick for
+  // as long as layout stays "Game" can never let the curtain come back down once the real shot-watching code
+  // (buildWhenReady resolving) tries to hide it -- which is exactly why loading could get stuck showing forever.
+  // Hiding it for real, once the board is actually ready, is loadPuzzle's own job after that await resolves.
   function watchLayoutForCurtain(stopToken) {
     const tick = () => {
       if (stopToken.stopped) return;
       let l; try { l = NNScene.layout(); } catch (e) { l = null; }
-      if (l === "Start") { curtain(false); disguise(true); }
-      else if (l === "Game") { curtain(true); disguise(false); }
+      if (l === "Start") { curtain(false); disguise(true); setTimeout(tick, 150); return; }
+      if (l === "Game") { curtain(true); disguise(false); return; } // done watching; loadPuzzle takes it from here
       setTimeout(tick, 150);
     };
     tick();
@@ -225,10 +232,11 @@
       say("Loading…");
       await NNScene.buildWhenReady(v.scene, () => {}); // the "tap to begin" instruction lives on the board itself (the disguise overlay), not repeated down here
       if (mine.stopped) return; // a newer loadPuzzle() call already took over while this one was waiting
+      curtain(false); // the board is actually ours now -- this is the one place that's allowed to say so
       say("Tap anywhere to aim. One shot.");
       watchForShot(data, mine);
     } catch (e) {
-      if (!mine.stopped) say("Could not set up the board: " + e.message);
+      if (!mine.stopped) { curtain(false); say("Could not set up the board: " + e.message); }
     }
   }
 
