@@ -47,10 +47,11 @@
   // off than the viewport the longer a page is, with nothing to reset that drift. Pointer position is inherently
   // bounded (it can only ever be somewhere on screen), so nearer layers (the larger pixel budgets set per-layer
   // in the HTML) drift a little more than distant ones with no risk of ever running away.
-  // Only active on the splash and menu screens, where it is pure decoration behind a few big words. Anywhere a
-  // visitor is reading small detail against the sky -- the level map's stars especially -- a moving backdrop
-  // behind them makes that harder to read for no benefit, so the sky holds still there instead.
-  var layers = Array.prototype.slice.call(document.querySelectorAll(".parallax .layer"));
+  // Only the clouds drift sideways with the pointer -- never the ground. The ground layers are stretched
+  // edge-to-edge (left:0; right:0) with nothing behind them to show, so a transform on them opens a real gap at
+  // whichever edge they move away from (confirmed: this is exactly what was cutting the ground off on one
+  // side). Clouds sit in open sky, so the same shift there is invisible as anything but motion.
+  var layers = [document.getElementById("cloud-layer-near"), document.getElementById("cloud-layer-far")].filter(Boolean);
   if (!layers.length) return;
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   if (!window.matchMedia || !window.matchMedia("(pointer: fine)").matches) return; // touch devices: leave the background still
