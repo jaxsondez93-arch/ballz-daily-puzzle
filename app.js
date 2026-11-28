@@ -1,9 +1,11 @@
 /* The daily rotation picks from the project's own SOLVED levels only (clearingAims >= 1), ordered hardest
    first by how few of the 781 possible aims actually clear each one. The level map lets a visitor replay any
-   of them, not just today's. The game is plain (no ?bot=1), so every tap is the visitor's own: there is no bot
-   here and nothing is automated except placing the board itself, which is also why a star only ever gets filled
-   in by a real tap finishing on this page -- not an unspoofable guarantee (devtools can edit localStorage
-   directly, same as any client-only data), just a true description of the one code path that writes a result. */
+   of them, not just today's, and so does the game itself -- every level can be shot as many times as you like;
+   what's recorded is your BEST attempt, not your first or your latest, so trying again can only ever help your
+   score. The game is plain (no ?bot=1), so every tap is the visitor's own: there is no bot here and nothing is
+   automated except placing the board itself, which is also why a star only ever gets filled in by a real tap
+   finishing on this page -- not an unspoofable guarantee (devtools can edit localStorage directly, same as any
+   client-only data), just a true description of the one code path that writes a result. */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -11,6 +13,12 @@
 
   function resultKey(puzzleId) { return "nn-daily-result-" + puzzleId; }
   function savedResult(puzzleId) { try { const s = localStorage.getItem(resultKey(puzzleId)); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+  function saveIfBetter(puzzleId, result) {
+    const prior = savedResult(puzzleId);
+    if (prior && prior.damage !== null && (result.damage === null || result.damage <= prior.damage)) return prior;
+    try { localStorage.setItem(resultKey(puzzleId), JSON.stringify(result)); } catch (e) { /* private window or full storage: this attempt still shows once */ }
+    return result;
+  }
   function starsFor(result, best) {
     if (!result || result.damage === null) return 0;
     if (result.damage >= best.damage) return 3;
@@ -72,7 +80,7 @@
     $("played").hidden = true;
 
     const saved = savedResult(data.id);
-    if (saved) { showResult(saved, data, true); return; }
+    $("your-best").textContent = saved && saved.damage !== null ? saved.damage + " of " + data.best.totalHealth : "not played yet";
 
     try {
       const v = NNScene.validate(data.scene);                 // puzzles.json's blocks are plain [x, y, hp]; validate() assigns the ids build() needs
@@ -123,27 +131,35 @@
           for (const [uid, hp0] of before) damage += hp0 - (after.has(uid) ? after.get(uid) : 0);
         } catch (e) { /* game may have moved to another screen (a block reached the line) */ }
         const result = { damage, at: new Date().toISOString() };
-        try { localStorage.setItem(resultKey(data.id), JSON.stringify(result)); } catch (e) { /* private window or full storage: the result still shows this once */ }
-        showResult(result, data, false);
+        const kept = saveIfBetter(data.id, result);
+        showResult(result, kept, data);
+        $("your-best").textContent = kept.damage !== null ? kept.damage + " of " + data.best.totalHealth : "not played yet";
         renderLevelMap();
       }
     }, 400);
   }
 
-  function showResult(result, data, fromStorage) {
+  function showResult(result, best, data) {
     $("played").hidden = false;
     if (result.damage === null) {
-      say((fromStorage ? "Your recorded shot: " : "Shot finished, but ") + "the result could not be read (the board may have ended the game). Refresh to try reading it again.");
+      say("Shot finished, but the result could not be read (the board may have ended the game). Press play again to retry.");
       return;
     }
-    const total = data.best.totalHealth, best = data.best.damage;
-    const tie = result.damage === best, beat = result.damage > best;
+    const total = data.best.totalHealth, knownBest = data.best.damage;
+    const tie = result.damage === knownBest, beat = result.damage > knownBest;
     const verdict = tie
       ? `That matches the best damage an exhaustive search found across all ${data.best.aimsTried.toLocaleString()} possible aims — nice shot.`
       : beat
       ? `That is MORE damage than the best of all ${data.best.aimsTried.toLocaleString()} aims the search tried. You found something it missed.`
-      : `The best any of ${data.best.aimsTried.toLocaleString()} tried aims found was ${best}.`;
-    say(`${fromStorage ? "Your recorded shot" : "Done"}: you dealt ${result.damage} damage, out of ${total} total on the board. ${verdict}`);
+      : `The best any of ${data.best.aimsTried.toLocaleString()} tried aims found was ${knownBest}.`;
+    const line = result.at === best.at ? "" : `Your best stays ${best.damage} of ${total}. `;
+    say(`Done: you dealt ${result.damage} damage, out of ${total} total on the board. ${verdict} ${line}Play again any time — your best is what's kept.`);
+  }
+
+  function playAgain() {
+    const game = $("game");
+    game.src = game.src; // Construct 2 only resets to its Start/Play screen on a fresh load of the iframe itself
+    loadPuzzle(SELECTED_INDEX);
   }
 
   const STAR_PATH = "M12 2l2.9 6.26 6.9.6-5.2 4.6 1.6 6.78L12 16.9l-6.2 3.34 1.6-6.78-5.2-4.6 6.9-.6z";
@@ -195,6 +211,7 @@
     });
   }
 
+  $("play-again").addEventListener("click", playAgain);
   fetch("game/index.html", { method: "HEAD" }).then((r) => { if (!r.ok) throw 0; }).catch(() => { $("missing").hidden = false; $("stage").hidden = true; });
   main();
 })();

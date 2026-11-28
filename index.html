@@ -24,6 +24,8 @@ p.note { color:var(--muted); font-size:.92rem; }
 .stage iframe { position:absolute; left:0; top:0; width:480px; height:853px; border:0; transform-origin:0 0; background:#000; }
 #status { position:sticky; bottom:0; margin:1rem -1rem -3rem; padding:.9rem 1rem calc(.9rem + env(safe-area-inset-bottom)); background:#0d1622; border-top:2px solid var(--accent); font-size:.98rem; }
 a { color:var(--accent); }
+.btn { font:700 1rem system-ui,sans-serif; background:var(--accent); color:#06222b; border:0; border-radius:999px; padding:.7rem 1.6rem; cursor:pointer; min-height:44px; }
+.btn:hover { filter:brightness(1.08); }
 #missing, #played { display:none; }
 #missing:not([hidden]), #played:not([hidden]) { display:block; }
 .table-wrap { overflow-x:auto; }
@@ -61,9 +63,10 @@ a { color:var(--accent); }
 <div class="card stats">
   <div><span>Best damage found</span><strong id="best-damage">—</strong> <span class="note">of <span id="best-total">—</span></span></div>
   <div><span>Of 781 possible aims, these many clear it</span><strong id="aims-tried">—</strong></div>
+  <div><span>Your best on this level</span><strong id="your-best">—</strong></div>
 </div>
 <div class="stage" id="stage"><iframe id="game" src="game/index.html" title="Outshoot" allow="autoplay"></iframe></div>
-<p id="played" class="note" hidden>Pick another level above, or come back tomorrow for the next featured one.</p>
+<p id="played" hidden style="text-align:center;margin:1rem 0"><button type="button" id="play-again" class="btn">Play again</button></p>
 <p class="note">The game shown here is "FALLING BALLZ" (Construct 2), not part of this project's own source or licence. Your result is kept on this device only; nothing is sent anywhere.</p>
 </main>
 <div id="status" role="status" aria-live="polite">Loading today's puzzle&hellip;</div>
