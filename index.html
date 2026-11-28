@@ -89,6 +89,23 @@ p.note { color:var(--ink-soft); font-size:.92rem; }
 .stats div strong { font-size:1.5rem; font-family:var(--font-display); font-weight:400; color:var(--ink); }
 .stage { position:relative; width:100%; max-width:420px; margin:1rem auto; aspect-ratio:480/853; background:#000; border:4px solid var(--wood-dark); border-radius:16px; overflow:hidden; box-shadow:0 6px 0 rgba(0,0,0,.2); }
 .stage iframe { position:absolute; left:0; top:0; width:480px; height:853px; border:0; transform-origin:0 0; background:#000; }
+/* Opaque and above the iframe: while shown it both hides whatever the real game is doing underneath (its own
+   default starting row, any one-time tutorial hint) and blocks every click from reaching it, so a tap can never
+   land on a board this page hasn't actually finished setting up yet. */
+.board-curtain { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.8rem;
+  background:linear-gradient(var(--sky-top), var(--sky-mid)); color:#fff; font:700 1rem var(--font-body); text-align:center; padding:1rem; }
+.board-curtain[hidden] { display:none; }
+.board-curtain .spinner { width:40px; height:40px; border-radius:50%; border:5px solid rgba(255,255,255,.35); border-top-color:#fff; animation:spin 0.8s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+/* Purely decorative and click-through (pointer-events:none): the real Play button a visitor must actually
+   press lives in the game underneath, at native pixel (240,526) -- a synthetic click there doesn't register
+   (confirmed), so this never intercepts the tap, it only replaces what's SEEN while that tap happens, with our
+   own branding and instruction instead of the embedded game's own title screen. */
+.start-disguise { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+  padding-bottom:18%; gap:.6rem; pointer-events:none; background:linear-gradient(var(--sky-top), var(--sky-mid) 70%); }
+.start-disguise[hidden] { display:none; }
+.start-disguise .logo-mark { width:72px; height:72px; }
+.start-disguise p { color:#fff; font:700 1.05rem var(--font-body); background:rgba(0,0,0,.25); padding:.5rem 1.1rem; border-radius:999px; animation:pulse 1.4s ease-in-out infinite; margin:0; }
 #status { position:sticky; bottom:0; margin:1rem -1rem -3rem; padding:.9rem 1rem calc(.9rem + env(safe-area-inset-bottom)); background:var(--ink); color:#fff6e6; border-top:4px solid var(--gold); font:600 .98rem var(--font-body); }
 #missing, #played { display:none; }
 #missing:not([hidden]), #played:not([hidden]) { display:block; }
@@ -124,13 +141,36 @@ p.note { color:var(--ink-soft); font-size:.92rem; }
 .result-score span { font-size:1.4rem; opacity:.85; }
 #result-verdict, #result-best-note { background:rgba(255,255,255,.65); color:#0d3a52; padding:.5rem 1rem; border-radius:12px; max-width:38ch; font-weight:600; font-size:.92rem; margin:.2rem 0; }
 
-@media (prefers-reduced-motion: reduce) { .parallax .layer { transition:none !important; } }
+@media (prefers-reduced-motion: reduce) { .cloud-drift { animation:none !important; } .parallax .layer { transition:none !important; } }
+/* Each cloud tile is drawn twice, back to back (the second copy starts exactly one tile-width, 400 units, to
+   the right of the first); animating the pair left by exactly that width and looping makes the drift seamless
+   -- as the first copy exits, the second is already in its place, with no jump and no gap. */
+.cloud-drift { animation: cloudDrift linear infinite; }
+.cloud-drift.slow { animation-duration: 140s; }
+.cloud-drift.fast { animation-duration: 90s; animation-direction: reverse; }
+@keyframes cloudDrift { from { transform: translateX(0); } to { transform: translateX(-400px); } }
 </style></head>
 <body>
 
 <div class="parallax" aria-hidden="true">
-  <svg class="layer" data-depth="10" viewBox="0 0 400 200" preserveAspectRatio="xMidYMin slice" style="top:0;height:45%"><g fill="#fff" opacity=".9"><ellipse cx="60" cy="40" rx="42" ry="22"/><ellipse cx="95" cy="30" rx="30" ry="18"/><ellipse cx="300" cy="70" rx="50" ry="24"/><ellipse cx="335" cy="58" rx="32" ry="18"/></g></svg>
-  <svg class="layer" data-depth="18" viewBox="0 0 400 200" preserveAspectRatio="xMidYMin slice" style="top:12%;height:45%"><g fill="#fff" opacity=".8"><ellipse cx="180" cy="50" rx="46" ry="24"/><ellipse cx="220" cy="40" rx="30" ry="18"/><ellipse cx="20" cy="90" rx="36" ry="20"/></g></svg>
+  <svg class="layer" data-depth="10" viewBox="0 0 400 200" preserveAspectRatio="xMidYMin slice" style="top:0;height:45%">
+    <g class="cloud-drift fast" fill="#fff">
+      <g opacity=".92"><circle cx="34" cy="46" r="17"/><circle cx="56" cy="36" r="22"/><circle cx="82" cy="42" r="18"/><circle cx="60" cy="54" r="19"/><ellipse cx="58" cy="56" rx="44" ry="14"/></g>
+      <g opacity=".82"><circle cx="290" cy="76" r="14"/><circle cx="308" cy="66" r="19"/><circle cx="330" cy="72" r="15"/><ellipse cx="310" cy="82" rx="36" ry="11"/></g>
+      <g opacity=".92" transform="translate(400,0)"><circle cx="34" cy="46" r="17"/><circle cx="56" cy="36" r="22"/><circle cx="82" cy="42" r="18"/><circle cx="60" cy="54" r="19"/><ellipse cx="58" cy="56" rx="44" ry="14"/></g>
+      <g opacity=".82" transform="translate(400,0)"><circle cx="290" cy="76" r="14"/><circle cx="308" cy="66" r="19"/><circle cx="330" cy="72" r="15"/><ellipse cx="310" cy="82" rx="36" ry="11"/></g>
+    </g>
+  </svg>
+  <svg class="layer" data-depth="18" viewBox="0 0 400 200" preserveAspectRatio="xMidYMin slice" style="top:12%;height:45%">
+    <g class="cloud-drift slow" fill="#fff">
+      <g opacity=".78"><circle cx="170" cy="50" r="15"/><circle cx="188" cy="42" r="20"/><circle cx="210" cy="48" r="16"/><ellipse cx="190" cy="58" rx="38" ry="12"/></g>
+      <g opacity=".65"><circle cx="10" cy="88" r="11"/><circle cx="24" cy="82" r="14"/><ellipse cx="18" cy="94" rx="24" ry="8"/></g>
+      <g opacity=".7"><circle cx="350" cy="36" r="10"/><circle cx="362" cy="30" r="13"/><ellipse cx="358" cy="42" rx="22" ry="7"/></g>
+      <g opacity=".78" transform="translate(400,0)"><circle cx="170" cy="50" r="15"/><circle cx="188" cy="42" r="20"/><circle cx="210" cy="48" r="16"/><ellipse cx="190" cy="58" rx="38" ry="12"/></g>
+      <g opacity=".65" transform="translate(400,0)"><circle cx="10" cy="88" r="11"/><circle cx="24" cy="82" r="14"/><ellipse cx="18" cy="94" rx="24" ry="8"/></g>
+      <g opacity=".7" transform="translate(400,0)"><circle cx="350" cy="36" r="10"/><circle cx="362" cy="30" r="13"/><ellipse cx="358" cy="42" rx="22" ry="7"/></g>
+    </g>
+  </svg>
   <!-- Each ground layer closes its path down to y=100 (the very bottom of its own box), so there is never a
        gap or seam beneath the curve, at any viewport height -- the path IS the floor, not a line floating over one. -->
   <svg class="layer" data-depth="28" viewBox="0 0 400 100" preserveAspectRatio="none" style="bottom:8%;top:auto;height:22%"><path class="ground-back" d="M0,52 Q100,45 200,50 T400,48 L400,100 L0,100 Z"/></svg>
@@ -184,7 +224,11 @@ p.note { color:var(--ink-soft); font-size:.92rem; }
       <div><span>Of 781 possible aims, these many clear it</span><strong id="aims-tried">—</strong></div>
       <div><span>Your best on this level</span><strong id="your-best">—</strong></div>
     </div>
-    <div class="stage" id="stage"><iframe id="game" src="game/index.html" title="Outshoot" allow="autoplay"></iframe></div>
+    <div class="stage" id="stage">
+      <iframe id="game" src="game/index.html" title="Outshoot" allow="autoplay"></iframe>
+      <div class="board-curtain" id="board-curtain"><div class="spinner"></div><p>Setting up the level&hellip;</p></div>
+      <div class="start-disguise" id="start-disguise" hidden><svg class="logo-mark" viewBox="0 0 512 512" aria-hidden="true"><circle cx="256" cy="256" r="246" fill="#fff6e6" stroke="#7a4518" stroke-width="14"/><circle cx="326" cy="326" r="56" fill="#ff6b4a" stroke="#b73f26" stroke-width="8"/><circle cx="300" cy="300" r="18" fill="#fff" opacity=".75"/></svg><p>Tap to begin</p></div>
+    </div>
     <p class="note">The game shown here is "FALLING BALLZ" (Construct 2), not part of this project's own source or licence. Your result is kept on this device and reloads automatically next time you visit; nothing is sent anywhere.</p>
     <div id="status" role="status" aria-live="polite">Loading&hellip;</div>
   </div>
@@ -205,26 +249,5 @@ p.note { color:var(--ink-soft); font-size:.92rem; }
   </div>
 </div>
 
-<script src="scene.js"></script><script src="app.js"></script>
-<script>
-(function () {
-  "use strict";
-  // Depth parallax on pointer movement, not scroll: the sky is fixed to the viewport already (it must never
-  // scroll away on a tall page), so coupling its own layers to scroll distance just pushes them steadily
-  // further off than the viewport the longer a page is -- there is nothing to reset that drift. Pointer
-  // position is inherently bounded (it can only ever be somewhere on screen), so nearer layers (the larger
-  // pixel budgets below) drift a little more than distant ones with no risk of ever running away.
-  var layers = Array.prototype.slice.call(document.querySelectorAll(".parallax .layer"));
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  if (!window.matchMedia || !window.matchMedia("(pointer: fine)").matches) return; // touch devices: leave the background still
-  document.addEventListener("pointermove", function (e) {
-    var nx = e.clientX / window.innerWidth - 0.5, ny = e.clientY / window.innerHeight - 0.5; // -0.5..0.5
-    layers.forEach(function (el) {
-      var budget = parseFloat(el.dataset.depth) || 0; // max px of drift for this layer, set per-layer in the HTML
-      el.style.transform = "translate(" + (nx * budget) + "px, " + (ny * budget * 0.5) + "px)";
-    });
-  }, { passive: true });
-})();
-</script>
-<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
+<script src="scene.js"></script><script src="parallax.js"></script><script src="app.js"></script>
 </body></html>

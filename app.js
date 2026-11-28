@@ -121,7 +121,7 @@
       const card = document.createElement("button");
       card.type = "button";
       card.className = "world-card";
-      card.innerHTML = `<span class="world-icon">${w.balls}</span><span class="world-body"><h3>World ${worldRank + 1}: ${WORLD_NAMES[w.balls] || w.balls + "-Ball Levels"}</h3><p>${w.indices.length} level${w.indices.length === 1 ? "" : "s"} &middot; ${w.balls} ball${w.balls === 1 ? "" : "s"} per shot</p></span><span class="world-stars">${starIcon(true)}${earned} / ${total}</span>`;
+      card.innerHTML = `<span class="world-icon">${w.balls}</span><span class="world-body"><h3>World ${worldRank + 1}: ${WORLD_NAMES[w.balls] || w.balls + "-Ball Levels"}</h3></span><span class="world-stars">${starIcon(true)}${earned} / ${total}</span>`;
       card.addEventListener("click", () => { location.hash = "#section-" + w.balls; });
       mount.appendChild(card);
     });
@@ -162,14 +162,48 @@
     location.hash = "#sections"; // reached the top of this world
   }
 
+  // Nothing of the embedded game's own screens is ever actually seen uncovered. The opaque curtain covers two
+  // windows: the raw iframe reload (nothing useful to show yet), and the gap right after Play is pressed where
+  // the game draws its OWN default starting row -- and any of its own one-time tutorial hint -- before our
+  // puzzle is actually injected and settled. For the one window a visitor must genuinely interact with (the
+  // real Play button on the game's own title screen, which a script can't safely press for them -- a synthetic
+  // click there was already confirmed unreliable), the curtain hands off to a click-through disguise instead of
+  // simply lifting: the real tap still lands on the real button underneath, but what's seen is our own
+  // branding and instruction, never the embedded game's.
+  function curtain(show) { $("board-curtain").hidden = !show; }
+  function disguise(show) { $("start-disguise").hidden = !show; }
+  function watchLayoutForCurtain(stopToken) {
+    const tick = () => {
+      if (stopToken.stopped) return;
+      let l; try { l = NNScene.layout(); } catch (e) { l = null; }
+      if (l === "Start") { curtain(false); disguise(true); }
+      else if (l === "Game") { curtain(true); disguise(false); }
+      setTimeout(tick, 150);
+    };
+    tick();
+  }
+
+  // Loading a level starts an async chain (iframe reload -> wait for Play -> inject -> watch for the shot) that
+  // takes real time, and nothing before this stopped it from still running if the visitor picked a different
+  // level in the meantime -- two overlapping watchers against the same iframe, one of them holding a stale
+  // puzzle's "before" snapshot and totals, is exactly how a shot on level B gets reported against level A's
+  // numbers. ACTIVE is the one token that is ever live; everything spawned by an older loadPuzzle() call checks
+  // it and quietly stops instead of touching the screen.
+  let ACTIVE = null;
   async function loadPuzzle(index) {
+    const mine = { stopped: false };
+    if (ACTIVE) ACTIVE.stopped = true;
+    ACTIVE = mine;
+
     SELECTED_INDEX = index;
     const data = PUZZLES[index];
     const w = worldOf(index);
     const game = $("game");
+    curtain(true); disguise(false);
     game.src = game.src; // Construct 2 only resets to its own Start/Play screen on a fresh load of the iframe itself
     $("stage").style.pointerEvents = "auto"; // a fresh attempt gets to tap again; watchForShot freezes this the instant that tap's ball appears
     fitStage();
+    watchLayoutForCurtain(mine);
 
     document.title = `Outshoot — level ${w.localRank} of ${w.indices.length}`;
     $("the-rank").textContent = `World ${w.balls} · Level ${w.localRank} of ${w.indices.length}`;
@@ -184,12 +218,13 @@
     try {
       const v = NNScene.validate(data.scene);                 // puzzles.json's blocks are plain [x, y, hp]; validate() assigns the ids build() needs
       if (v.errors) throw new Error(v.errors.join(" "));
-      say("Press Play on the game below to begin.");
-      await NNScene.buildWhenReady(v.scene, () => say("Press Play on the game below to begin."));
+      say("Loading…");
+      await NNScene.buildWhenReady(v.scene, () => {}); // the "tap to begin" instruction lives on the board itself (the disguise overlay), not repeated down here
+      if (mine.stopped) return; // a newer loadPuzzle() call already took over while this one was waiting
       say("Your one official shot: tap anywhere on the game below to aim. (You can look, but only your first shot counts — it is recorded on this device the moment it finishes.)");
-      watchForShot(data);
+      watchForShot(data, mine);
     } catch (e) {
-      say("Could not set up the board: " + e.message);
+      if (!mine.stopped) say("Could not set up the board: " + e.message);
     }
   }
 
@@ -205,32 +240,34 @@
   // but a level only ever has zero or one on the board, so a simple before/after count tells us it was collected.
   function pickupCount() { return document.getElementById("game").contentWindow.cr_getC2Runtime().types_by_index[22].instances.length; }
 
-  function watchForShot(data) {
-    let seen = false, quietSince = null;
+  function watchForShot(data, stopToken) {
+    let seen = false;
     const before = blocksByUid();
     const pickupsBefore = (() => { try { return pickupCount(); } catch (e) { return 0; } })();
     say("Playing out your shot… this can take a little while with several balls -- the board does not move on until every one has landed.");
     const poll = setInterval(() => {
-      let settled, n9;
+      if (stopToken.stopped) { clearInterval(poll); return; } // a newer level took over; this watcher's board and totals are stale
+      let settled, n9, ballStart, totalBall;
       try {
         const r = document.getElementById("game").contentWindow.cr_getC2Runtime();
         n9 = r.types_by_index[9].instances.length;
         settled = NNScene.isSettled();
+        const g = {}; for (const v of r.all_global_vars) g[v.name] = v.data;
+        ballStart = g.ballStart; totalBall = g.TotalBall;
       } catch (e) { return; }
       // The game itself never stops taking taps -- watching for a result is not the same as blocking a second
       // one. The instant the first ball appears (the official shot has actually launched), the stage is frozen
       // to real input so a second tap mid-flight, or in the gap before settling is confirmed, can't start another
       // turn underneath the result this page is about to show. loadPuzzle() unfreezes it for the next attempt.
       if (n9 > 0 && !seen) { seen = true; $("stage").style.pointerEvents = "none"; }
-      // NNScene.isSettled() looks at the physics alone, which is fine at the sped-up speed every other page on
-      // this project uses it at, but at native speed (no bot, no speed-up: a real visitor's own shot) the real
-      // 0.3s gap between each of several balls launching is long enough for a single poll to land in that gap
-      // and look done after only the first ball -- so this also requires the quiet (no balls, settled) state to
-      // hold for 1.5s straight (multiple polls in a row) before accepting it, which that gap alone can't satisfy.
-      const quietNow = seen && settled && n9 === 0;
-      if (quietNow) { if (quietSince === null) quietSince = Date.now(); }
-      else { quietSince = null; }
-      if (quietNow && Date.now() - quietSince >= 1500) {
+      // NNScene.isSettled() alone looks at the physics only, which is fine at the sped-up speed every other page
+      // on this project uses it at, but at native speed (no bot, no speed-up: a real visitor's own shot) the
+      // real ~0.3s gap between each of several balls launching is long enough for a poll to land in that gap and
+      // look done after only the first ball. Rather than guess that away with a fixed wait, ballStart itself only
+      // reaches TotalBall once every ball for the turn has actually launched (confirmed by direct inspection of
+      // the running game) -- an exact signal, so the result shows the instant the real last ball lands, no sooner
+      // and with no extra delay either.
+      if (seen && settled && n9 === 0 && ballStart >= totalBall) {
         clearInterval(poll);
         let damage = null, gotPickup = false;
         try {
@@ -240,7 +277,7 @@
         } catch (e) { /* game may have moved to another screen (a block reached the line) */ }
         const result = { damage, gotPickup, at: new Date().toISOString() };
         const kept = saveIfBetter(data.id, result);
-        showResultScreen(result, kept, data);
+        if (!stopToken.stopped) showResultScreen(result, kept, data);
       }
     }, 400);
   }
@@ -335,4 +372,5 @@
 
   fetch("game/index.html", { method: "HEAD" }).then((r) => { if (!r.ok) throw 0; }).catch(() => { $("missing").hidden = false; $("stage").hidden = true; });
   main();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
 })();
