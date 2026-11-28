@@ -23,13 +23,25 @@ p.note { color:var(--muted); font-size:.92rem; }
 a { color:var(--accent); }
 #missing, #played { display:none; }
 #missing:not([hidden]), #played:not([hidden]) { display:block; }
-table.scores { width:100%; border-collapse:collapse; font-size:.88rem; }
-table.scores th, table.scores td { text-align:left; padding:.4rem .5rem; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; }
-table.scores th { color:var(--muted); font-weight:600; font-size:.74rem; text-transform:uppercase; letter-spacing:.04em; }
-table.scores tr.today td { color:var(--accent); font-weight:600; }
-table.scores td.muted { color:var(--muted); font-style:italic; }
-table.scores td.hit { color:#5be08a; font-weight:600; }
 .table-wrap { overflow-x:auto; }
+/* Level map: a winding trail of numbered nodes, easiest at the bottom climbing to hardest at the top, each
+   showing stars earned so far -- the same idea as a mobile game's world map, built from the same puzzle data
+   that already drives the daily rotation (no separate source of truth). */
+#level-map { position:relative; margin:0 auto; touch-action:pan-y; }
+#level-map svg.trail { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.level-node { position:absolute; width:56px; height:56px; margin:-28px 0 0 -28px; border-radius:50%; border:2px solid var(--line);
+  background:var(--card); color:var(--ink); font:700 1.1rem system-ui,sans-serif; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  font-variant-numeric:tabular-nums; transition:transform .12s; }
+.level-node:hover, .level-node:focus-visible { transform:scale(1.08); }
+.level-node.today { border-color:var(--accent); box-shadow:0 0 0 4px rgba(88,214,255,.18), 0 0 18px rgba(88,214,255,.35); }
+.level-node.played { border-color:#5be08a; }
+.level-node .stars { position:absolute; top:-15px; left:50%; transform:translateX(-50%); display:flex; gap:1px; }
+.level-node .stars svg { width:13px; height:13px; }
+.level-node .stars svg.full { fill:#ffd24a; } .level-node .stars svg.empty { fill:var(--line); }
+.level-node .today-badge { position:absolute; bottom:-13px; left:50%; transform:translateX(-50%); background:var(--accent); color:#06222b;
+  font:700 .58rem system-ui,sans-serif; letter-spacing:.04em; padding:.1rem .4rem; border-radius:999px; white-space:nowrap; }
+#selected-note { font-size:.86rem; color:var(--muted); margin:.6rem 0 0; text-align:center; }
+#selected-note a { color:var(--accent); }
 </style></head>
 <body>
 <header class="top"><a href="https://github.com/jaxsondez93-arch/nn-dashboard">&larr; the project this is part of</a></header>
@@ -44,12 +56,10 @@ table.scores td.hit { color:#5be08a; font-weight:600; }
 <div class="stage" id="stage"><iframe id="game" src="game/index.html" title="Falling Ballz: today's puzzle" allow="autoplay"></iframe></div>
 <p id="played" class="note" hidden>Come back tomorrow for the next board.</p>
 <div class="card">
-  <h2 style="margin:0 0 .5rem;font-size:1.05rem">Your scores</h2>
-  <p class="note" style="margin:0 0 .7rem">Not a shared leaderboard — this page has no server, so there's nothing to compare you against yet. Every row below is recorded from a tap finishing on this page; nothing here submits a score on its own. (Anyone with devtools could still edit these numbers directly, same as any other locally-stored data — that's fine for a private record like this, but it's why a real shared leaderboard would need a server to replay and check each submitted shot, not just trust what a browser reports.)</p>
-  <div class="table-wrap"><table class="scores">
-    <thead><tr><th>Puzzle</th><th>Best known</th><th>Your damage</th></tr></thead>
-    <tbody id="scores-body"></tbody>
-  </table></div>
+  <h2 style="margin:0 0 .5rem;font-size:1.05rem">Level map</h2>
+  <p class="note" style="margin:0 0 .7rem">All 14 solved levels, easiest at the bottom climbing to hardest at the top. Stars are yours alone — not a shared leaderboard, this page has no server, so there's nothing to compare you against yet. A star only ever gets filled in by a tap finishing on this page; nothing here submits one on its own. (Anyone with devtools could still edit these locally, same as any other browser-stored data — fine for a private record like this, but why a real shared leaderboard would need a server to replay and check each shot, not just trust what a browser reports.)</p>
+  <div id="level-map"></div>
+  <p id="selected-note"></p>
 </div>
 <p class="note">The game "FALLING BALLZ" is shown here and is not part of this project's own source or licence. Your result is kept on this device only; nothing is sent anywhere.</p>
 </main>

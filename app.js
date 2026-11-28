@@ -1,9 +1,9 @@
-/* The daily puzzle rotates through the project's own SOLVED levels only (clearingAims >= 1), ordered hardest
-   first by how few of the 781 possible aims actually clear each one. The game is plain (no ?bot=1), so every
-   tap is the visitor's own: there is no bot here and nothing is automated except placing the board itself,
-   which is also why the score list beneath it only ever gets filled in by a real tap finishing on this page --
-   not an unspoofable guarantee (devtools can edit localStorage directly, same as any client-only data), just a
-   true description of the one code path that writes a result. */
+/* The daily rotation picks from the project's own SOLVED levels only (clearingAims >= 1), ordered hardest
+   first by how few of the 781 possible aims actually clear each one. The level map lets a visitor replay any
+   of them, not just today's. The game is plain (no ?bot=1), so every tap is the visitor's own: there is no bot
+   here and nothing is automated except placing the board itself, which is also why a star only ever gets filled
+   in by a real tap finishing on this page -- not an unspoofable guarantee (devtools can edit localStorage
+   directly, same as any client-only data), just a true description of the one code path that writes a result. */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -11,6 +11,12 @@
 
   function resultKey(puzzleId) { return "nn-daily-result-" + puzzleId; }
   function savedResult(puzzleId) { try { const s = localStorage.getItem(resultKey(puzzleId)); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+  function starsFor(result, best) {
+    if (!result || result.damage === null) return 0;
+    if (result.damage >= best.damage) return 3;
+    if (result.damage >= best.damage * 0.66) return 2;
+    return result.damage > 0 ? 1 : 0;
+  }
 
   // The game iframe is always 480x853 (its own native size, matching every aim coordinate on this page);
   // below that width it must be scaled down visually and for hit-testing, or the right/bottom edge of the
@@ -24,11 +30,20 @@
   window.addEventListener("resize", fitStage);
   fitStage();
 
-  let PUZZLES = null, TODAY_INDEX = 0;
+  let PUZZLES = null, TODAY_INDEX = 0, SELECTED_INDEX = 0;
 
   function pickToday(puzzles) {
     const dayNumber = Math.floor(Date.now() / 86400000); // days since the Unix epoch, same for everyone on the same UTC day
     return dayNumber % puzzles.length;
+  }
+
+  // A level picked from the map is remembered in the URL hash (#level-N, 1-based) so the link is shareable and
+  // a reload keeps showing the same board instead of snapping back to today's. An invalid or missing hash falls
+  // back to today's rotation.
+  function resolveSelection(puzzles) {
+    const m = /^#level-(\d+)$/.exec(location.hash);
+    if (m) { const i = Number(m[1]) - 1; if (i >= 0 && i < puzzles.length) return i; }
+    return pickToday(puzzles);
   }
 
   async function main() {
@@ -36,16 +51,25 @@
     catch (e) { say("Could not load the puzzle list (puzzles.json): " + e.message); return; }
 
     TODAY_INDEX = pickToday(PUZZLES);
-    const data = PUZZLES[TODAY_INDEX];
+    SELECTED_INDEX = resolveSelection(PUZZLES);
+    renderLevelMap();
+    await loadPuzzle(SELECTED_INDEX);
+  }
 
-    document.title = `Today's puzzle (#${TODAY_INDEX + 1} of ${PUZZLES.length}) · Falling Ballz`;
-    $("the-rank").textContent = `#${TODAY_INDEX + 1} of ${PUZZLES.length}`;
+  async function loadPuzzle(index) {
+    SELECTED_INDEX = index;
+    const data = PUZZLES[index];
+
+    document.title = `Level #${index + 1} of ${PUZZLES.length} · Falling Ballz`;
+    $("the-rank").textContent = `#${index + 1} of ${PUZZLES.length}`;
     $("best-damage").textContent = data.best.damage;
     $("best-total").textContent = data.best.totalHealth;
     $("aims-tried").textContent = data.best.clearingAims.toLocaleString() + " of " + data.best.aimsTried.toLocaleString();
     $("source-note").textContent = data.source;
-
-    renderScores();
+    $("selected-note").textContent = index === TODAY_INDEX
+      ? "This is today's featured level."
+      : `You're replaying level #${index + 1}. Today's featured level is #${TODAY_INDEX + 1}.`;
+    $("played").hidden = true;
 
     const saved = savedResult(data.id);
     if (saved) { showResult(saved, data, true); return; }
@@ -101,7 +125,7 @@
         const result = { damage, at: new Date().toISOString() };
         try { localStorage.setItem(resultKey(data.id), JSON.stringify(result)); } catch (e) { /* private window or full storage: the result still shows this once */ }
         showResult(result, data, false);
-        renderScores();
+        renderLevelMap();
       }
     }, 400);
   }
@@ -122,24 +146,52 @@
     say(`${fromStorage ? "Your recorded shot" : "Done"}: you dealt ${result.damage} damage, out of ${total} total on the board. ${verdict}`);
   }
 
-  /* Your scores, not a shared leaderboard: this page has no server, so there is nowhere to send a result and
-     nothing to compare against other people's devices. What is real: every row here reflects an actual tap on
-     this page (watchForShot only ever runs after a real Play press and a real aim), so it is a true record of
-     human play, just a personal one -- not a claim about anyone else's. */
-  function renderScores() {
-    const tbody = $("scores-body");
-    tbody.innerHTML = "";
-    PUZZLES.forEach((p, i) => {
-      const r = savedResult(p.id);
-      const tr = document.createElement("tr");
-      if (i === TODAY_INDEX) tr.className = "today";
-      const rank = document.createElement("td"); rank.textContent = "#" + (i + 1); tr.appendChild(rank);
-      const best = document.createElement("td"); best.textContent = p.best.damage + " / " + p.best.totalHealth; tr.appendChild(best);
-      const yours = document.createElement("td");
-      if (r && r.damage !== null) { yours.textContent = r.damage; if (r.damage >= p.best.damage) yours.className = "hit"; }
-      else { yours.textContent = i === TODAY_INDEX ? "play it below" : "not played yet"; yours.className = "muted"; }
-      tr.appendChild(yours);
-      tbody.appendChild(tr);
+  const STAR_PATH = "M12 2l2.9 6.26 6.9.6-5.2 4.6 1.6 6.78L12 16.9l-6.2 3.34 1.6-6.78-5.2-4.6 6.9-.6z";
+  function starIcon(filled) {
+    return `<svg viewBox="0 0 24 24" class="${filled ? "full" : "empty"}"><path d="${STAR_PATH}"/></svg>`;
+  }
+
+  /* The map shows levels easiest (bottom) to hardest (top) -- the reverse of puzzles.json's own hardest-first
+     order, which only matters for picking today's rotation -- on a hand-placed zigzag trail, the same layout
+     idea as a mobile game's world map. Positions are computed, not hand-typed, so they stay correct if the
+     puzzle count ever changes. */
+  function renderLevelMap() {
+    const mount = $("level-map");
+    const n = PUZZLES.length;
+    const w = Math.max(260, Math.min(420, mount.clientWidth || 340));
+    const rowH = 84, pad = 40, h = pad * 2 + (n - 1) * rowH;
+    mount.style.height = h + "px";
+
+    const order = PUZZLES.map((p, i) => i).sort((a, b) => PUZZLES[a].best.clearingAims - PUZZLES[b].best.clearingAims); // easiest (most clearing aims) first
+    const pos = order.map((puzzleIndex, rowFromBottom) => {
+      const y = h - pad - rowFromBottom * rowH;
+      const t = rowFromBottom % 4; // zigzag: left, center-left, center-right, right, repeat
+      const x = pad + [0, 0.33, 0.67, 1][t] * (w - pad * 2);
+      return { puzzleIndex, x, y };
+    });
+    const byPuzzleIndex = new Map(pos.map((p) => [p.puzzleIndex, p]));
+
+    let svg = `<svg class="trail" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pos.map((p) => p.x + "," + p.y).join(" ")}" fill="none" stroke="var(--line)" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/></svg>`;
+
+    let nodes = "";
+    for (let i = 0; i < n; i++) {
+      const p = byPuzzleIndex.get(i), data = PUZZLES[i];
+      const result = savedResult(data.id), stars = starsFor(result, data.best);
+      const classes = ["level-node"];
+      if (i === TODAY_INDEX) classes.push("today");
+      if (result) classes.push("played");
+      const starRow = `<span class="stars">${[0, 1, 2].map((s) => starIcon(s < stars)).join("")}</span>`;
+      const badge = i === TODAY_INDEX ? '<span class="today-badge">TODAY</span>' : "";
+      nodes += `<button type="button" class="${classes.join(" ")}" style="left:${p.x}px;top:${p.y}px" data-index="${i}" aria-label="Level ${i + 1}${result ? ", played, " + stars + " of 3 stars" : ", not played yet"}">${starRow}${i + 1}${badge}</button>`;
+    }
+
+    mount.innerHTML = svg + nodes;
+    mount.querySelectorAll(".level-node").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.index);
+        location.hash = "#level-" + (i + 1);
+        location.reload();
+      });
     });
   }
 
