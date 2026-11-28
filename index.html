@@ -144,33 +144,19 @@ p.note { color:var(--ink-soft); font-size:.92rem; }
 @media (prefers-reduced-motion: reduce) { .cloud-drift { animation:none !important; } .parallax .layer { transition:none !important; } }
 /* Each cloud tile is drawn twice, back to back (the second copy starts exactly one tile-width, 400 units, to
    the right of the first); animating the pair left by exactly that width and looping makes the drift seamless
-   -- as the first copy exits, the second is already in its place, with no jump and no gap. */
+   -- as the first copy exits, the second is already in its place, with no jump and no gap. Fast enough that the
+   motion reads immediately, not something you have to stare at to notice. */
 .cloud-drift { animation: cloudDrift linear infinite; }
-.cloud-drift.slow { animation-duration: 140s; }
-.cloud-drift.fast { animation-duration: 90s; animation-direction: reverse; }
+.cloud-drift.slow { animation-duration: 38s; }
+.cloud-drift.fast { animation-duration: 22s; animation-direction: reverse; }
 @keyframes cloudDrift { from { transform: translateX(0); } to { transform: translateX(-400px); } }
+.cloud-shadow { fill: #bcd9ea; }
 </style></head>
 <body>
 
 <div class="parallax" aria-hidden="true">
-  <svg class="layer" data-depth="10" viewBox="0 0 400 200" preserveAspectRatio="xMidYMin slice" style="top:0;height:45%">
-    <g class="cloud-drift fast" fill="#fff">
-      <g opacity=".92"><circle cx="34" cy="46" r="17"/><circle cx="56" cy="36" r="22"/><circle cx="82" cy="42" r="18"/><circle cx="60" cy="54" r="19"/><ellipse cx="58" cy="56" rx="44" ry="14"/></g>
-      <g opacity=".82"><circle cx="290" cy="76" r="14"/><circle cx="308" cy="66" r="19"/><circle cx="330" cy="72" r="15"/><ellipse cx="310" cy="82" rx="36" ry="11"/></g>
-      <g opacity=".92" transform="translate(400,0)"><circle cx="34" cy="46" r="17"/><circle cx="56" cy="36" r="22"/><circle cx="82" cy="42" r="18"/><circle cx="60" cy="54" r="19"/><ellipse cx="58" cy="56" rx="44" ry="14"/></g>
-      <g opacity=".82" transform="translate(400,0)"><circle cx="290" cy="76" r="14"/><circle cx="308" cy="66" r="19"/><circle cx="330" cy="72" r="15"/><ellipse cx="310" cy="82" rx="36" ry="11"/></g>
-    </g>
-  </svg>
-  <svg class="layer" data-depth="18" viewBox="0 0 400 200" preserveAspectRatio="xMidYMin slice" style="top:12%;height:45%">
-    <g class="cloud-drift slow" fill="#fff">
-      <g opacity=".78"><circle cx="170" cy="50" r="15"/><circle cx="188" cy="42" r="20"/><circle cx="210" cy="48" r="16"/><ellipse cx="190" cy="58" rx="38" ry="12"/></g>
-      <g opacity=".65"><circle cx="10" cy="88" r="11"/><circle cx="24" cy="82" r="14"/><ellipse cx="18" cy="94" rx="24" ry="8"/></g>
-      <g opacity=".7"><circle cx="350" cy="36" r="10"/><circle cx="362" cy="30" r="13"/><ellipse cx="358" cy="42" rx="22" ry="7"/></g>
-      <g opacity=".78" transform="translate(400,0)"><circle cx="170" cy="50" r="15"/><circle cx="188" cy="42" r="20"/><circle cx="210" cy="48" r="16"/><ellipse cx="190" cy="58" rx="38" ry="12"/></g>
-      <g opacity=".65" transform="translate(400,0)"><circle cx="10" cy="88" r="11"/><circle cx="24" cy="82" r="14"/><ellipse cx="18" cy="94" rx="24" ry="8"/></g>
-      <g opacity=".7" transform="translate(400,0)"><circle cx="350" cy="36" r="10"/><circle cx="362" cy="30" r="13"/><ellipse cx="358" cy="42" rx="22" ry="7"/></g>
-    </g>
-  </svg>
+  <svg id="cloud-layer-near" class="layer" data-depth="10" viewBox="0 0 400 200" preserveAspectRatio="xMidYMin slice" style="top:0;height:48%"></svg>
+  <svg id="cloud-layer-far" class="layer" data-depth="18" viewBox="0 0 400 200" preserveAspectRatio="xMidYMin slice" style="top:14%;height:40%"></svg>
   <!-- Each ground layer closes its path down to y=100 (the very bottom of its own box), so there is never a
        gap or seam beneath the curve, at any viewport height -- the path IS the floor, not a line floating over one. -->
   <svg class="layer" data-depth="28" viewBox="0 0 400 100" preserveAspectRatio="none" style="bottom:8%;top:auto;height:22%"><path class="ground-back" d="M0,52 Q100,45 200,50 T400,48 L400,100 L0,100 Z"/></svg>

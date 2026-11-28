@@ -15,7 +15,11 @@
   const $ = (id) => document.getElementById(id);
   const say = (s) => { $("status").textContent = s; };
 
-  function resultKey(puzzleId) { return "nn-daily-result-" + puzzleId; }
+  // v2: the scoring had real bugs (wrong star thresholds, a concurrency bug that could save a result against
+  // the wrong level's total) -- bumping the storage key makes every old, possibly-wrong result invisible rather
+  // than trying to guess which saved numbers were ever actually correct. Scores made from here on use the fixed
+  // logic throughout.
+  function resultKey(puzzleId) { return "nn-daily-result-v2-" + puzzleId; }
   function savedResult(puzzleId) { try { const s = localStorage.getItem(resultKey(puzzleId)); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
   function saveIfBetter(puzzleId, result) {
     const prior = savedResult(puzzleId);
@@ -301,7 +305,7 @@
       $("result-stars").innerHTML = "";
       $("result-damage").textContent = "?";
       $("result-total").textContent = total;
-      $("result-verdict").textContent = "The result could not be read (the board may have ended the game). Try again below.";
+      $("result-verdict").textContent = "Couldn't read the result. Try again.";
       $("result-best-note").hidden = true;
       return;
     }
