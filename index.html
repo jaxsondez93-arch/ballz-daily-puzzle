@@ -189,7 +189,7 @@ p.note { color:var(--ink-soft); font-size:.92rem; }
   <div class="wrap">
     <svg class="logo-mark small" viewBox="0 0 512 512" role="img" aria-label="Outshoot logo"><circle cx="256" cy="256" r="246" fill="#fff6e6" stroke="#7a4518" stroke-width="14"/><circle cx="192" cy="200" r="22" fill="#ff6b4a" opacity=".2"/><circle cx="228" cy="232" r="30" fill="#ff6b4a" opacity=".35"/><circle cx="270" cy="270" r="38" fill="#ff6b4a" opacity=".55"/><circle cx="326" cy="326" r="56" fill="#ff6b4a" stroke="#b73f26" stroke-width="8"/><circle cx="300" cy="300" r="18" fill="#fff" opacity=".75"/></svg>
     <h1>Outshoot</h1>
-    <p class="tagline">14 levels, one shot each. Every board has already been beaten by an exhaustive 781-aim search — can you match it, or find something it missed?</p>
+    <p class="tagline">14 levels. One shot each. Beat the search.</p>
     <p class="home-stats"><svg viewBox="0 0 24 24"><defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe17a"/><stop offset="1" stop-color="#ffb62e"/></linearGradient></defs><path fill="url(#hs)" stroke="#b8720f" stroke-width="1" d="M12 2l2.9 6.26 6.9.6-5.2 4.6 1.6 6.78L12 16.9l-6.2 3.34 1.6-6.78-5.2-4.6 6.9-.6z"/></svg><span id="home-star-total">— of — stars</span></p>
     <div class="home-actions">
       <button type="button" class="btn accent" id="home-play-today">Play today's level</button>
@@ -201,7 +201,7 @@ p.note { color:var(--ink-soft); font-size:.92rem; }
 <div id="screen-sections" class="screen">
   <div class="wrap">
     <div class="screen-header"><button type="button" class="btn ghost" id="sections-back">&larr; Menu</button><h1>Choose a world</h1></div>
-    <p class="note" style="background:rgba(255,255,255,.7);padding:.6rem .9rem;border-radius:12px">Levels are grouped by how many balls each shot gets, easiest world first.</p>
+    <p class="note" style="background:rgba(255,255,255,.7);padding:.6rem .9rem;border-radius:12px">Easiest world first.</p>
     <div id="sections-list"></div>
   </div>
 </div>
@@ -209,7 +209,7 @@ p.note { color:var(--ink-soft); font-size:.92rem; }
 <div id="screen-map" class="screen">
   <div class="wrap">
     <div class="screen-header"><button type="button" class="btn ghost" id="map-back">&larr; Worlds</button><h1 id="map-title">Choose a level</h1></div>
-    <p class="note" style="background:rgba(255,255,255,.7);padding:.6rem .9rem;border-radius:12px">Easiest at the bottom, climbing to hardest at the top. Stars are yours alone — not a shared leaderboard, this page has no server, so there's nothing to compare you against yet. A star only ever gets filled in by a tap finishing on this page; nothing here submits one on its own. (Anyone with devtools could still edit these locally, same as any other browser-stored data — fine for a private record like this, but why a real shared leaderboard would need a server to replay and check each shot, not just trust what a browser reports.)</p>
+    <p class="note" style="background:rgba(255,255,255,.7);padding:.6rem .9rem;border-radius:12px">Easiest at the bottom, hardest at the top.</p>
     <div id="level-map"></div>
   </div>
 </div>
@@ -229,7 +229,7 @@ p.note { color:var(--ink-soft); font-size:.92rem; }
       <div class="board-curtain" id="board-curtain"><div class="spinner"></div><p>Setting up the level&hellip;</p></div>
       <div class="start-disguise" id="start-disguise" hidden><svg class="logo-mark" viewBox="0 0 512 512" aria-hidden="true"><circle cx="256" cy="256" r="246" fill="#fff6e6" stroke="#7a4518" stroke-width="14"/><circle cx="326" cy="326" r="56" fill="#ff6b4a" stroke="#b73f26" stroke-width="8"/><circle cx="300" cy="300" r="18" fill="#fff" opacity=".75"/></svg><p>Tap to begin</p></div>
     </div>
-    <p class="note">The game shown here is "FALLING BALLZ" (Construct 2), not part of this project's own source or licence. Your result is kept on this device and reloads automatically next time you visit; nothing is sent anywhere.</p>
+    <p class="note">Game: Falling Ballz (Construct 2), not ours. Scores stay on this device.</p>
     <div id="status" role="status" aria-live="polite">Loading&hellip;</div>
   </div>
 </div>

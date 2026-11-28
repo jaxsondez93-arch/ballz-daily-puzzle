@@ -221,7 +221,7 @@
       say("Loading…");
       await NNScene.buildWhenReady(v.scene, () => {}); // the "tap to begin" instruction lives on the board itself (the disguise overlay), not repeated down here
       if (mine.stopped) return; // a newer loadPuzzle() call already took over while this one was waiting
-      say("Your one official shot: tap anywhere on the game below to aim. (You can look, but only your first shot counts — it is recorded on this device the moment it finishes.)");
+      say("Tap anywhere to aim. One shot.");
       watchForShot(data, mine);
     } catch (e) {
       if (!mine.stopped) say("Could not set up the board: " + e.message);
@@ -244,7 +244,7 @@
     let seen = false;
     const before = blocksByUid();
     const pickupsBefore = (() => { try { return pickupCount(); } catch (e) { return 0; } })();
-    say("Playing out your shot… this can take a little while with several balls -- the board does not move on until every one has landed.");
+    say("Shot in progress…");
     const poll = setInterval(() => {
       if (stopToken.stopped) { clearInterval(poll); return; } // a newer level took over; this watcher's board and totals are stale
       let settled, n9, ballStart, totalBall;
@@ -311,16 +311,12 @@
     $("result-damage").textContent = result.damage;
     $("result-total").textContent = total;
     const tie = result.damage === knownBest, beat = result.damage > knownBest;
-    $("result-verdict").textContent = tie
-      ? `That matches the best damage an exhaustive search found across all ${data.best.aimsTried.toLocaleString()} possible aims — nice shot.`
-      : beat
-      ? `That is MORE damage than the best of all ${data.best.aimsTried.toLocaleString()} aims the search tried. You found something it missed.`
-      : `The best any of ${data.best.aimsTried.toLocaleString()} tried aims found was ${knownBest}.`;
+    $("result-verdict").textContent = tie ? "Matches the best of 781 aims." : beat ? "Beats every one of 781 aims." : `Search's best: ${knownBest}.`;
     if (result.at === best.at) {
       $("result-best-note").hidden = true;
     } else {
       $("result-best-note").hidden = false;
-      $("result-best-note").textContent = `Your best on this level stays ${best.damage} of ${total}.`;
+      $("result-best-note").textContent = `Your best stays ${best.damage}.`;
     }
     const w = worldOf(SELECTED_INDEX);
     $("result-next").hidden = w.localRank >= w.indices.length;
