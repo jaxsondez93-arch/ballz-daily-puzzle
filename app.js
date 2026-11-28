@@ -1,8 +1,9 @@
-/* The daily puzzle rotates through the project's own solved levels, ordered hardest-first by how many of the
-   781 possible aims actually clear each one (today's board -- the frontier nothing has cleared yet -- sits at
-   the very top with 0). The game is plain (no ?bot=1), so every tap is the visitor's own: there is no bot here
-   and nothing is automated except placing the board itself, which is also what makes the score list beneath it
-   a record of real human shots only -- there is no code path on this page that can submit one on its own. */
+/* The daily puzzle rotates through the project's own SOLVED levels only (clearingAims >= 1), ordered hardest
+   first by how few of the 781 possible aims actually clear each one. The game is plain (no ?bot=1), so every
+   tap is the visitor's own: there is no bot here and nothing is automated except placing the board itself,
+   which is also why the score list beneath it only ever gets filled in by a real tap finishing on this page --
+   not an unspoofable guarantee (devtools can edit localStorage directly, same as any client-only data), just a
+   true description of the one code path that writes a result. */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);

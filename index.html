@@ -35,7 +35,7 @@ table.scores td.hit { color:#5be08a; font-weight:600; }
 <header class="top"><a href="https://github.com/jaxsondez93-arch/nn-dashboard">&larr; the project this is part of</a></header>
 <main>
 <h1>Today's puzzle</h1>
-<p class="note">The project's solved levels, hardest first by how few of 781 possible aims clear them, one per day: today is <span id="the-rank">—</span>. Get the most damage in a single shot. <span id="source-note"></span>.</p>
+<p class="note">The project's solved levels, hardest first by how few of 781 possible aims clear them, one per UTC calendar day (the same board for everyone, everywhere, regardless of your local timezone) — the sequence repeats every 14 days. Today is <span id="the-rank">—</span>. Get the most damage in a single shot. <span id="source-note"></span>.</p>
 <section id="missing" class="card" hidden><h2>The game files are missing from this build</h2><p>This page needs the game copied in alongside it; see the project's <a href="https://github.com/jaxsondez93-arch/nn-dashboard/blob/main/docs/PLAY.md">setup notes</a>.</p></section>
 <div class="card stats">
   <div><span>Best damage found</span><strong id="best-damage">—</strong> <span class="note">of <span id="best-total">—</span></span></div>
@@ -45,7 +45,7 @@ table.scores td.hit { color:#5be08a; font-weight:600; }
 <p id="played" class="note" hidden>Come back tomorrow for the next board.</p>
 <div class="card">
   <h2 style="margin:0 0 .5rem;font-size:1.05rem">Your scores</h2>
-  <p class="note" style="margin:0 0 .7rem">Not a shared leaderboard — this page has no server, so there's nothing to compare you against yet. What's real: every row below only ever gets filled in by an actual tap on this page, never automatically, so it's a true record of your own play.</p>
+  <p class="note" style="margin:0 0 .7rem">Not a shared leaderboard — this page has no server, so there's nothing to compare you against yet. Every row below is recorded from a tap finishing on this page; nothing here submits a score on its own. (Anyone with devtools could still edit these numbers directly, same as any other locally-stored data — that's fine for a private record like this, but it's why a real shared leaderboard would need a server to replay and check each submitted shot, not just trust what a browser reports.)</p>
   <div class="table-wrap"><table class="scores">
     <thead><tr><th>Puzzle</th><th>Best known</th><th>Your damage</th></tr></thead>
     <tbody id="scores-body"></tbody>

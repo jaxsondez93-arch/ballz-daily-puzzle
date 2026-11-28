@@ -1,36 +1,5 @@
 [
  {
-  "id": 30,
-  "turn": 31,
-  "scene": {
-   "balls": 4,
-   "blocks": [
-    [
-     560.7,
-     1074,
-     6
-    ],
-    [
-     509,
-     1200,
-     9
-    ]
-   ],
-   "pickups": [],
-   "health": 9,
-   "counter": 2,
-   "pickupTimer": 3
-  },
-  "best": {
-   "damage": 8,
-   "totalHealth": 15,
-   "cleared": false,
-   "aimsTried": 781,
-   "clearingAims": 0
-  },
-  "source": "the furthest board a brute-force search (every one of 781 aims, the same real-physics simulator the project's bot uses) has not found a one-shot clear for yet"
- },
- {
   "id": 12,
   "turn": 13,
   "scene": {
