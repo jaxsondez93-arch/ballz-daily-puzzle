@@ -1,13 +1,15 @@
-/* Outshoot is built as separate screens -- home, level map, and the game itself -- switched by a tiny hash
-   router (#, #map, #level-N) instead of one long scrolling page holding everything at once, the same shape as
-   a mobile game's navigation. The daily rotation picks from the project's own SOLVED levels only (clearingAims
-   >= 1), ordered hardest first by how few of the 781 possible aims actually clear each one. Every level can be
-   shot as many times as you like; what's recorded is your BEST attempt, not your first or your latest, so
-   trying again can only ever help your score. The game is plain (no ?bot=1), so every tap is the visitor's
-   own: there is no bot here and nothing is automated except placing the board itself, which is also why a star
-   only ever gets filled in by a real tap finishing on this page -- not an unspoofable guarantee (devtools can
-   edit localStorage directly, same as any client-only data), just a true description of the one code path
-   that writes a result. */
+/* Outshoot is built as separate screens -- splash, main menu, worlds, level map, the game, and a results
+   screen -- switched by a tiny hash router (#, #menu, #sections, #section-B, #level-N) instead of one long
+   scrolling page holding everything at once, the same shape as a mobile game's navigation. Levels are grouped
+   into "worlds" by how many balls each shot gets (1, 2 or 3), and within a world ordered easiest to hardest by
+   how many of the 781 possible aims actually clear each one -- only genuinely SOLVED levels appear at all
+   (clearingAims >= 1). Every level can be shot as many times as you like; what's recorded is your BEST attempt,
+   not your first or your latest, so trying again can only ever help your score, and it's saved to this
+   browser's localStorage, which is still there next time you open the page, closed tab or not. The game is
+   plain (no ?bot=1), so every tap is the visitor's own: there is no bot here and nothing is automated except
+   placing the board itself, which is also why a star only ever gets filled in by a real tap finishing on this
+   page -- not an unspoofable guarantee (devtools can edit localStorage directly, same as any client-only
+   data), just a true description of the one code path that writes a result. */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -47,24 +49,49 @@
     return dayNumber % puzzles.length;
   }
 
-  /* --- Screens & routing --- a visitor's URL hash is the single source of truth for which screen shows:
-     #            home
-     #map         the level map
-     #level-N     the game, for level N (1-based) -- shareable and survives a reload, unlike in-memory state. */
-  function showScreen(name) {
-    ["home", "map", "game"].forEach((s) => $("screen-" + s).classList.toggle("active", s === name));
+  /* A "world" is every puzzle sharing a ball count, ordered easiest (most of the 781 aims clear it) to hardest --
+     the same order the level map climbs. Returns [{balls, indices: [globalIndex, ...]}, ...] sorted by balls. */
+  function worlds() {
+    const byBalls = new Map();
+    PUZZLES.forEach((p, i) => {
+      const b = p.scene.balls;
+      if (!byBalls.has(b)) byBalls.set(b, []);
+      byBalls.get(b).push(i);
+    });
+    return Array.from(byBalls.keys()).sort((a, b) => a - b).map((balls) => {
+      const indices = byBalls.get(balls).sort((a, b) => PUZZLES[b].best.clearingAims - PUZZLES[a].best.clearingAims);
+      return { balls, indices };
+    });
   }
+  function worldOf(globalIndex) {
+    const w = worlds().find((w) => w.indices.includes(globalIndex));
+    return { balls: w.balls, indices: w.indices, localRank: w.indices.indexOf(globalIndex) + 1 };
+  }
+
+  /* --- Screens & routing --- a visitor's URL hash is the single source of truth for which screen shows:
+     #            splash (tap to continue)
+     #menu        main menu
+     #sections    choose a world
+     #section-B   the level map for world B (B = balls per shot)
+     #level-N     the game, for level N (1-based, global) -- shareable and survives a reload. */
+  const SCREENS = ["splash", "home", "sections", "map", "game", "result"];
+  function showScreen(name) { SCREENS.forEach((s) => $("screen-" + s).classList.toggle("active", s === name)); }
 
   function route() {
     const h = location.hash;
-    const m = /^#level-(\d+)$/.exec(h);
+    let m = /^#level-(\d+)$/.exec(h);
     if (m) {
       const i = Number(m[1]) - 1;
       if (i >= 0 && i < PUZZLES.length) { showScreen("game"); loadPuzzle(i); return; }
     }
-    if (h === "#map") { showScreen("map"); renderLevelMap(); return; }
-    showScreen("home");
-    renderHome();
+    m = /^#section-(\d+)$/.exec(h);
+    if (m) {
+      const balls = Number(m[1]);
+      if (worlds().some((w) => w.balls === balls)) { showScreen("map"); renderLevelMap(balls); return; }
+    }
+    if (h === "#sections") { showScreen("sections"); renderSections(); return; }
+    if (h === "#menu") { showScreen("home"); renderHome(); return; }
+    showScreen("splash");
   }
 
   function renderHome() {
@@ -72,38 +99,64 @@
     $("home-star-total").textContent = `${earned} of ${PUZZLES.length * 3} stars`;
   }
 
+  const WORLD_NAMES = { 1: "Single Shot", 2: "Double Trouble", 3: "Triple Threat", 4: "Quad Squad" };
+  function renderSections() {
+    const mount = $("sections-list");
+    mount.innerHTML = "";
+    worlds().forEach((w, worldRank) => {
+      const earned = w.indices.reduce((s, i) => s + starsFor(savedResult(PUZZLES[i].id), PUZZLES[i].best), 0);
+      const total = w.indices.length * 3;
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "world-card";
+      card.innerHTML = `<span class="world-icon">${w.balls}</span><span class="world-body"><h3>World ${worldRank + 1}: ${WORLD_NAMES[w.balls] || w.balls + "-Ball Levels"}</h3><p>${w.indices.length} level${w.indices.length === 1 ? "" : "s"} &middot; ${w.balls} ball${w.balls === 1 ? "" : "s"} per shot</p></span><span class="world-stars">${starIcon(true)}${earned} / ${total}</span>`;
+      card.addEventListener("click", () => { location.hash = "#section-" + w.balls; });
+      mount.appendChild(card);
+    });
+  }
+
   async function main() {
     try { PUZZLES = await (await fetch("puzzles.json")).json(); }
     catch (e) { say("Could not load the puzzle list (puzzles.json): " + e.message); return; }
     TODAY_INDEX = pickToday(PUZZLES);
 
+    $("splash-tap").addEventListener("click", () => { location.hash = "#menu"; });
+    $("splash-tap").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); location.hash = "#menu"; } });
     $("home-play-today").addEventListener("click", () => { location.hash = "#level-" + (TODAY_INDEX + 1); });
-    $("home-choose").addEventListener("click", () => { location.hash = "#map"; });
-    $("map-back").addEventListener("click", () => { location.hash = ""; });
-    $("game-back").addEventListener("click", () => { location.hash = "#map"; });
-    $("back-to-map").addEventListener("click", () => { location.hash = "#map"; });
-    $("play-again").addEventListener("click", playAgain);
+    $("home-choose").addEventListener("click", () => { location.hash = "#sections"; });
+    $("sections-back").addEventListener("click", () => { location.hash = "#menu"; });
+    $("map-back").addEventListener("click", () => { location.hash = "#sections"; });
+    $("game-back").addEventListener("click", () => { location.hash = "#section-" + worldOf(SELECTED_INDEX).balls; });
+    $("result-next").addEventListener("click", goToNextLevel);
+    $("result-replay").addEventListener("click", () => { showScreen("game"); loadPuzzle(SELECTED_INDEX); });
+    $("result-map").addEventListener("click", () => { location.hash = "#section-" + worldOf(SELECTED_INDEX).balls; });
     window.addEventListener("hashchange", route);
 
     route();
   }
 
+  function goToNextLevel() {
+    const w = worldOf(SELECTED_INDEX);
+    const nextInWorld = w.indices[w.localRank]; // localRank is 1-based, so this is the next one up
+    if (nextInWorld !== undefined) { location.hash = "#level-" + (nextInWorld + 1); return; }
+    location.hash = "#sections"; // reached the top of this world
+  }
+
   async function loadPuzzle(index) {
     SELECTED_INDEX = index;
     const data = PUZZLES[index];
+    const w = worldOf(index);
     const game = $("game");
     game.src = game.src; // Construct 2 only resets to its own Start/Play screen on a fresh load of the iframe itself
+    $("stage").style.pointerEvents = "auto"; // a fresh attempt gets to tap again; watchForShot freezes this the instant that tap's ball appears
     fitStage();
 
-    document.title = `Outshoot — level ${index + 1} of ${PUZZLES.length}`;
-    $("the-rank").textContent = `Level #${index + 1} of ${PUZZLES.length}`;
+    document.title = `Outshoot — level ${w.localRank} of ${w.indices.length}`;
+    $("the-rank").textContent = `World ${w.balls} · Level ${w.localRank} of ${w.indices.length}`;
     $("best-damage").textContent = data.best.damage;
     $("best-total").textContent = data.best.totalHealth;
     $("aims-tried").textContent = data.best.clearingAims.toLocaleString() + " of " + data.best.aimsTried.toLocaleString();
-    $("selected-note").textContent = index === TODAY_INDEX
-      ? "Today's featured level."
-      : `Today's featured level is #${TODAY_INDEX + 1}.`;
-    $("played").hidden = true;
+    $("selected-note").textContent = index === TODAY_INDEX ? "Today's featured level." : "";
 
     const saved = savedResult(data.id);
     $("your-best").textContent = saved && saved.damage !== null ? saved.damage + " of " + data.best.totalHealth : "not played yet";
@@ -140,7 +193,11 @@
         n9 = r.types_by_index[9].instances.length;
         settled = NNScene.isSettled();
       } catch (e) { return; }
-      if (n9 > 0) seen = true;
+      // The game itself never stops taking taps -- watching for a result is not the same as blocking a second
+      // one. The instant the first ball appears (the official shot has actually launched), the stage is frozen
+      // to real input so a second tap mid-flight, or in the gap before settling is confirmed, can't start another
+      // turn underneath the result this page is about to show. loadPuzzle() unfreezes it for the next attempt.
+      if (n9 > 0 && !seen) { seen = true; $("stage").style.pointerEvents = "none"; }
       // NNScene.isSettled() looks at the physics alone, which is fine at the sped-up speed every other page on
       // this project uses it at, but at native speed (no bot, no speed-up: a real visitor's own shot) the real
       // 0.3s gap between each of several balls launching is long enough for a single poll to land in that gap
@@ -158,69 +215,86 @@
         } catch (e) { /* game may have moved to another screen (a block reached the line) */ }
         const result = { damage, at: new Date().toISOString() };
         const kept = saveIfBetter(data.id, result);
-        showResult(result, kept, data);
-        $("your-best").textContent = kept.damage !== null ? kept.damage + " of " + data.best.totalHealth : "not played yet";
+        showResultScreen(result, kept, data);
       }
     }, 400);
   }
 
-  function showResult(result, best, data) {
-    $("played").hidden = false;
+  const STAR_PATH = "M12 2l2.9 6.26 6.9.6-5.2 4.6 1.6 6.78L12 16.9l-6.2 3.34 1.6-6.78-5.2-4.6 6.9-.6z";
+  function starIcon(filled, pending) {
+    return `<svg viewBox="0 0 24 24" class="${pending ? "pending" : ""}"><defs><linearGradient id="g${filled}${pending ? 1 : 0}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${filled ? "#ffe17a" : "#efe6d2"}"/><stop offset="1" stop-color="${filled ? "#ffb62e" : "#d8cdb8"}"/></linearGradient></defs><path fill="url(#g${filled}${pending ? 1 : 0})" stroke="${filled ? "#b8720f" : "#bfae8e"}" stroke-width="1" d="${STAR_PATH}"/></svg>`;
+  }
+
+  function showResultScreen(result, best, data) {
+    showScreen("result");
+    const total = data.best.totalHealth, knownBest = data.best.damage;
     if (result.damage === null) {
-      say("Shot finished, but the result could not be read (the board may have ended the game). Press play again to retry.");
+      $("result-title").textContent = "Hmm...";
+      $("result-stars").innerHTML = "";
+      $("result-damage").textContent = "?";
+      $("result-total").textContent = total;
+      $("result-verdict").textContent = "The result could not be read (the board may have ended the game). Try again below.";
+      $("result-best-note").hidden = true;
       return;
     }
-    const total = data.best.totalHealth, knownBest = data.best.damage;
+    const stars = starsFor(result, data.best);
+    $("result-title").textContent = stars === 3 ? "Perfect shot!" : stars > 0 ? "Level complete!" : "So close!";
+    $("result-stars").innerHTML = [0, 1, 2].map((s) => starIcon(s < stars, s >= stars)).join("");
+    $("result-damage").textContent = result.damage;
+    $("result-total").textContent = total;
     const tie = result.damage === knownBest, beat = result.damage > knownBest;
-    const verdict = tie
+    $("result-verdict").textContent = tie
       ? `That matches the best damage an exhaustive search found across all ${data.best.aimsTried.toLocaleString()} possible aims — nice shot.`
       : beat
       ? `That is MORE damage than the best of all ${data.best.aimsTried.toLocaleString()} aims the search tried. You found something it missed.`
       : `The best any of ${data.best.aimsTried.toLocaleString()} tried aims found was ${knownBest}.`;
-    const line = result.at === best.at ? "" : `Your best stays ${best.damage} of ${total}. `;
-    say(`Done: you dealt ${result.damage} damage, out of ${total} total on the board. ${verdict} ${line}Play again any time — your best is what's kept.`);
+    if (result.at === best.at) {
+      $("result-best-note").hidden = true;
+    } else {
+      $("result-best-note").hidden = false;
+      $("result-best-note").textContent = `Your best on this level stays ${best.damage} of ${total}.`;
+    }
+    const w = worldOf(SELECTED_INDEX);
+    $("result-next").hidden = w.localRank >= w.indices.length;
   }
 
-  function playAgain() { loadPuzzle(SELECTED_INDEX); }
-
-  const STAR_PATH = "M12 2l2.9 6.26 6.9.6-5.2 4.6 1.6 6.78L12 16.9l-6.2 3.34 1.6-6.78-5.2-4.6 6.9-.6z";
-  function starIcon(filled) {
-    return `<svg viewBox="0 0 24 24" class="${filled ? "full" : "empty"}"><path d="${STAR_PATH}"/></svg>`;
-  }
-
-  /* The map shows levels easiest (bottom) to hardest (top) -- the reverse of puzzles.json's own hardest-first
-     order, which only matters for picking today's rotation -- on a hand-placed zigzag trail, the same layout
-     idea as a mobile game's world map. Positions are computed, not hand-typed, so they stay correct if the
-     puzzle count ever changes. */
-  function renderLevelMap() {
+  /* The map shows one world's levels, easiest (bottom) to hardest (top) -- the reverse of the stored
+     hardest-first order, which only matters for picking today's rotation -- on a hand-placed zigzag trail, the
+     same layout idea as a mobile game's world map. Positions are computed, not hand-typed, so they stay correct
+     if the puzzle count ever changes, and the map's own on-screen width is set to the exact pixel value its
+     coordinates use, so the trail line and the level circles can never drift apart on a wider screen. */
+  function renderLevelMap(balls) {
     const mount = $("level-map");
-    const n = PUZZLES.length;
-    const w = Math.max(260, Math.min(420, mount.clientWidth || 340));
-    const rowH = 84, pad = 40, h = pad * 2 + (n - 1) * rowH;
+    const world = worlds().find((w) => w.balls === balls);
+    const indices = world.indices.slice().reverse(); // easiest first for display (bottom of the climb)
+    const n = indices.length;
+    $("map-title").textContent = `World ${balls}: ${WORLD_NAMES[balls] || balls + "-ball levels"}`;
+
+    const w = Math.max(260, Math.min(420, mount.parentElement.clientWidth || 340));
+    const rowH = 84, pad = 40, h = n > 1 ? pad * 2 + (n - 1) * rowH : pad * 2 + 20;
+    mount.style.width = w + "px";
     mount.style.height = h + "px";
 
-    const order = PUZZLES.map((p, i) => i).sort((a, b) => PUZZLES[a].best.clearingAims - PUZZLES[b].best.clearingAims); // easiest (most clearing aims) first
-    const pos = order.map((puzzleIndex, rowFromBottom) => {
+    const pos = indices.map((globalIndex, rowFromBottom) => {
       const y = h - pad - rowFromBottom * rowH;
       const t = rowFromBottom % 4; // zigzag: left, center-left, center-right, right, repeat
       const x = pad + [0, 0.33, 0.67, 1][t] * (w - pad * 2);
-      return { puzzleIndex, x, y };
+      return { globalIndex, x, y };
     });
-    const byPuzzleIndex = new Map(pos.map((p) => [p.puzzleIndex, p]));
 
-    let svg = `<svg class="trail" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pos.map((p) => p.x + "," + p.y).join(" ")}" fill="none" stroke="var(--line)" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/></svg>`;
+    let svg = `<svg class="trail" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${pos.map((p) => p.x + "," + p.y).join(" ")}" fill="none" stroke="var(--card-line)" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/></svg>`;
 
     let nodes = "";
-    for (let i = 0; i < n; i++) {
-      const p = byPuzzleIndex.get(i), data = PUZZLES[i];
+    pos.forEach((p, localRank) => {
+      const data = PUZZLES[p.globalIndex];
       const result = savedResult(data.id), stars = starsFor(result, data.best);
       const classes = ["level-node"];
-      if (i === TODAY_INDEX) classes.push("today");
+      if (p.globalIndex === TODAY_INDEX) classes.push("today");
       if (result) classes.push("played");
       const starRow = `<span class="stars">${[0, 1, 2].map((s) => starIcon(s < stars)).join("")}</span>`;
-      const badge = i === TODAY_INDEX ? '<span class="today-badge">TODAY</span>' : "";
-      nodes += `<button type="button" class="${classes.join(" ")}" style="left:${p.x}px;top:${p.y}px" data-index="${i}" aria-label="Level ${i + 1}${result ? ", played, " + stars + " of 3 stars" : ", not played yet"}">${starRow}${i + 1}${badge}</button>`;
-    }
+      const badge = p.globalIndex === TODAY_INDEX ? '<span class="today-badge">TODAY</span>' : "";
+      nodes += `<button type="button" class="${classes.join(" ")}" style="left:${p.x}px;top:${p.y}px" data-index="${p.globalIndex}" aria-label="Level ${localRank + 1}${result ? ", played, " + stars + " of 3 stars" : ", not played yet"}">${starRow}${localRank + 1}${badge}</button>`;
+    });
 
     mount.innerHTML = svg + nodes;
     mount.querySelectorAll(".level-node").forEach((btn) => {
