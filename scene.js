@@ -235,18 +235,21 @@
     set("hp", level); set("color", level); set("jump", scene.counter !== undefined ? scene.counter : turn % RULES.healthEvery);       // the rules: the next row's health is hp; every 3rd turn it goes up
     set("power", pickups.length ? RULES.pickupTimerOnBoard + age : (scene.pickupTimer !== undefined ? scene.pickupTimer : 0));
   }
+  // The game removes and adds objects only at the end of a tick, so right after inject() it still lists the old blocks. Anything read then (a board check, the "before" of a shot) is the old board.
+  const blockIds = () => runtime().types_by_index[11].instances.map((b) => b.uid);
+  const swappedIn = (old) => !blockIds().some((uid) => old.has(uid));
   // The scoreboard above the game moves only when the bot plays a turn; show the built score and balls at once (the milestone banners and "best on this device" are left alone).
   function scoreboard(scene) { for (const [id, v] of [["hud-score", scene.score], ["hud-balls", scene.balls]]) { const el = $(id); if (el) el.textContent = v.toLocaleString(); } }
   /* Build the scene (the bot must not be running) and wait until what is in the game is exactly the scene. Throws, in words, if it never is. */
   async function build(scene, step) {
     if ($("start") && $("start").disabled) throw new Error("the bot is running; press Pause first");
-    await enterGame(step); if (step) step("Placing the blocks"); inject(scene); if (step) step("Checking the board");
+    await enterGame(step); if (step) step("Placing the blocks"); const old = new Set(blockIds()); inject(scene); if (step) step("Checking the board");
     const want = scene.blocks.map(([, x, y, hp]) => [x, y, hp, hp]), wantPickups = scene.pickups || [], t0 = Date.now();
     // every wanted block is in the game within a pixel of where it was put (the game round-trips positions through its physics, so 934.5 can come back as 934.4999), same health, nothing extra
     const sameBoard = (got) => { const left = got.slice(); for (const w of want) { const k = left.findIndex((g) => Math.abs(g[0] - w[0]) <= 1 && Math.abs(g[1] - w[1]) <= 1 && g[2] === w[2] && g[3] === w[3]); if (k < 0) return false; left.splice(k, 1); } return left.length === 0; };
     const samePickups = (got) => { const left = got.slice(); for (const w of wantPickups) { const k = left.findIndex((g) => Math.abs(g[0] - w[0]) <= 3 && Math.abs(g[1] - w[1]) <= 3); if (k < 0) return false; left.splice(k, 1); } return left.length === 0; };
     for (;;) {
-      const got = readBoard(); if (sameBoard(got.blocks) && samePickups(got.pickups) && got.labels === want.length && got.balls.every((v) => v === scene.balls) && got.score === scene.score) { scoreboard(scene); return got; }
+      const got = readBoard(); if (swappedIn(old) && sameBoard(got.blocks) && samePickups(got.pickups) && got.labels === want.length && got.balls.every((v) => v === scene.balls) && got.score === scene.score) { scoreboard(scene); return got; }
       if (Date.now() - t0 > 10000) throw new Error("the board did not settle into the scene");
       await sleep(100);
     }
@@ -297,10 +300,11 @@
      Game screen, then place the scene -- the same inject() build() uses, without build()'s own synthetic press-Play step,
      which a title screen does not reliably accept from a dispatchEvent() (confirmed: a genuine click works, a synthetic
      pointerdown/up pair to the same spot does not, when the game is not running under clock.js's own frame control). */
-  function buildWhenReady(scene, onWaiting) {
+  function buildWhenReady(scene, onWaiting, isStale) {
     return new Promise((resolve, reject) => {
       const t0 = Date.now();
       const tick = () => {
+        if (isStale && isStale()) { resolve(); return; }                      // a newer level took over: leave its game alone (the caller checks this too)
         if (layout() === "Game") { settleThenInject(); return; }
         if (Date.now() - t0 > 120000) { reject(new Error("still waiting for the game screen after 2 minutes")); return; }
         if (onWaiting) onWaiting();
@@ -312,10 +316,20 @@
       // here) wins the race for exactly one frame and then the game's own default board overwrites it.
       let last = "", since = Date.now();
       const settleThenInject = () => {
+        if (isStale && isStale()) { resolve(); return; }
         const now = JSON.stringify(readBoard().blocks);
         if (now !== last) { last = now; since = Date.now(); }
-        if (Date.now() - since >= 1500) { try { inject(scene); resolve(); } catch (e) { reject(e); } return; }
+        if (Date.now() - since >= 1500) {
+          try { const old = new Set(blockIds()); inject(scene); resolveWhenSwapped(old, Date.now()); } catch (e) { reject(e); }
+          return;
+        }
         setTimeout(settleThenInject, 150);
+      };
+      // "Ready" has to mean the puzzle's own blocks are the ones in the game: the caller records them as the board the shot is scored against.
+      const resolveWhenSwapped = (old, t1) => {
+        try { if (swappedIn(old) && blockIds().length === scene.blocks.length) { resolve(); return; } } catch (e) { reject(e); return; }
+        if (Date.now() - t1 > 10000) { reject(new Error("the game never switched to the puzzle's blocks")); return; }
+        setTimeout(() => resolveWhenSwapped(old, t1), 50);
       };
       tick();
     });

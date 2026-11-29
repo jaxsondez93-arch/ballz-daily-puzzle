@@ -19,7 +19,8 @@
   // the wrong level's total) -- bumping the storage key makes every old, possibly-wrong result invisible rather
   // than trying to guess which saved numbers were ever actually correct. Scores made from here on use the fixed
   // logic throughout.
-  function resultKey(puzzleId) { return "nn-daily-result-v3-" + puzzleId; }
+  // v4: every v3 result was scored against the game's starting board instead of the puzzle's own blocks.
+  function resultKey(puzzleId) { return "nn-daily-result-v4-" + puzzleId; }
   function savedResult(puzzleId) { try { const s = localStorage.getItem(resultKey(puzzleId)); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
   function saveIfBetter(puzzleId, result) {
     const prior = savedResult(puzzleId);
@@ -211,10 +212,10 @@
     const w = worldOf(index);
     const game = $("game");
     curtain(true); disguise(false);
+    const reloaded = new Promise((r) => game.addEventListener("load", r, { once: true })); // until this fires, the iframe still holds the previous level's game
     game.src = game.src; // Construct 2 only resets to its own Start/Play screen on a fresh load of the iframe itself
     $("stage").style.pointerEvents = "auto"; // a fresh attempt gets to tap again; watchForShot freezes this the instant that tap's ball appears
     fitStage();
-    watchLayoutForCurtain(mine);
 
     document.title = `Outshoot — level ${w.localRank} of ${w.indices.length}`;
     $("the-rank").textContent = `World ${w.balls} · Level ${w.localRank} of ${w.indices.length}`;
@@ -230,7 +231,10 @@
       const v = NNScene.validate(data.scene);                 // puzzles.json's blocks are plain [x, y, hp]; validate() assigns the ids build() needs
       if (v.errors) throw new Error(v.errors.join(" "));
       say("Loading…");
-      await NNScene.buildWhenReady(v.scene, () => {}); // the "tap to begin" instruction lives on the board itself (the disguise overlay), not repeated down here
+      await reloaded;
+      if (mine.stopped) return;
+      watchLayoutForCurtain(mine);
+      await NNScene.buildWhenReady(v.scene, () => {}, () => mine.stopped); // the "tap to begin" instruction lives on the board itself (the disguise overlay), not repeated down here
       if (mine.stopped) return; // a newer loadPuzzle() call already took over while this one was waiting
       curtain(false); // the board is actually ours now -- this is the one place that's allowed to say so
       say("Tap anywhere to aim. One shot.");
@@ -256,7 +260,6 @@
     let seen = false;
     const before = blocksByUid();
     const pickupsBefore = (() => { try { return pickupCount(); } catch (e) { return 0; } })();
-    say("Shot in progress…");
     const poll = setInterval(() => {
       if (stopToken.stopped) { clearInterval(poll); return; } // a newer level took over; this watcher's board and totals are stale
       let settled, n9, ballStart, totalBall;
@@ -271,7 +274,7 @@
       // one. The instant the first ball appears (the official shot has actually launched), the stage is frozen
       // to real input so a second tap mid-flight, or in the gap before settling is confirmed, can't start another
       // turn underneath the result this page is about to show. loadPuzzle() unfreezes it for the next attempt.
-      if (n9 > 0 && !seen) { seen = true; $("stage").style.pointerEvents = "none"; }
+      if (n9 > 0 && !seen) { seen = true; $("stage").style.pointerEvents = "none"; say("Shot in progress…"); }
       // NNScene.isSettled() alone looks at the physics only, which is fine at the sped-up speed every other page
       // on this project uses it at, but at native speed (no bot, no speed-up: a real visitor's own shot) the
       // real ~0.3s gap between each of several balls launching is long enough for a poll to land in that gap and
