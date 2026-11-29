@@ -13,7 +13,7 @@
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const say = (s) => { $("status").textContent = s; };
+  const say = (s) => { if ($("status").textContent !== s) $("status").textContent = s; };
 
   // v2: the scoring had real bugs (wrong star thresholds, a concurrency bug that could save a result against
   // the wrong level's total) -- bumping the storage key makes every old, possibly-wrong result invisible rather
@@ -53,9 +53,19 @@
   function fitStage() {
     const stage = $("stage"), game = $("game");
     if (!stage || !game) return;
+    stage.style.width = "";
+    const box = stage.getBoundingClientRect();
+    if (!box.width) return; // the game screen is not showing
+    const room = window.innerHeight - (box.top + window.scrollY) - 10; // what is left below the header and status line
+    stage.style.width = Math.max(240, Math.min(box.width, Math.floor(room * 480 / 853))) + "px";
     const scale = Math.min(1, stage.clientWidth / 480);
-    game.style.transform = "scale(" + scale + ")";
+    if ($("start-disguise").hidden) { game.style.transform = "scale(" + scale + ")"; return; }
+    // While the "Tap to begin" cover is up, the game is blown up behind it around its own Play button, so a real tap
+    // anywhere on the cover lands on that button (a scripted tap does not register, so it has to be the visitor's own).
+    const k = scale * PLAY_ZOOM;
+    game.style.transform = "translate(" + (stage.clientWidth / 2 - PLAY.x * k) + "px," + (stage.clientHeight / 2 - PLAY.y * k) + "px) scale(" + k + ")";
   }
+  const PLAY = { x: 240, y: 527 }, PLAY_ZOOM = 16; // the Play button's centre in the 480x853 game; it is about 327x72
   window.addEventListener("resize", fitStage);
 
   let PUZZLES = null, TODAY_INDEX = 0, SELECTED_INDEX = 0;
@@ -91,7 +101,7 @@
      #section-B   the level map for world B (B = balls per shot)
      #level-N     the game, for level N (1-based, global) -- shareable and survives a reload. */
   const SCREENS = ["splash", "home", "sections", "map", "game", "result"];
-  function showScreen(name) { SCREENS.forEach((s) => $("screen-" + s).classList.toggle("active", s === name)); }
+  function showScreen(name) { SCREENS.forEach((s) => $("screen-" + s).classList.toggle("active", s === name)); window.scrollTo(0, 0); }
 
   function route() {
     if (!PUZZLES) { showScreen("splash"); return; } // still loading puzzles.json -- re-run once it resolves
@@ -176,7 +186,7 @@
   // simply lifting: the real tap still lands on the real button underneath, but what's seen is our own
   // branding and instruction, never the embedded game's.
   function curtain(show) { $("board-curtain").hidden = !show; }
-  function disguise(show) { $("start-disguise").hidden = !show; }
+  function disguise(show) { if ($("start-disguise").hidden === !show) return; $("start-disguise").hidden = !show; fitStage(); }
   // This watcher's only job is the hand-off at the Start screen -- show the disguise there, and the moment
   // layout leaves "Start" (the real tap happened), show the curtain and STOP. It must not keep running through
   // the rest of "Game": that layout value covers both "just arrived, old default board still up" and "fully
@@ -188,8 +198,8 @@
     const tick = () => {
       if (stopToken.stopped) return;
       let l; try { l = NNScene.layout(); } catch (e) { l = null; }
-      if (l === "Start") { curtain(false); disguise(true); setTimeout(tick, 150); return; }
-      if (l === "Game") { curtain(true); disguise(false); return; } // done watching; loadPuzzle takes it from here
+      if (l === "Start") { curtain(false); disguise(true); say("Tap the board to begin."); setTimeout(tick, 150); return; }
+      if (l === "Game") { curtain(true); disguise(false); say("Setting up the level…"); return; } // done watching; loadPuzzle takes it from here
       setTimeout(tick, 150);
     };
     tick();
@@ -223,6 +233,8 @@
     $("best-total").textContent = data.best.totalHealth;
     $("aims-tried").textContent = data.best.clearingAims.toLocaleString() + " of " + data.best.aimsTried.toLocaleString();
     $("selected-note").textContent = index === TODAY_INDEX ? "Today's featured level." : "";
+    fitStage(); // after the title is in: it can wrap onto a second line and move the board down
+    if (document.fonts) document.fonts.ready.then(fitStage);
 
     const saved = savedResult(data.id);
     $("your-best").textContent = saved && saved.damage !== null ? saved.damage + " of " + data.best.totalHealth : "not played yet";
@@ -337,15 +349,15 @@
     $("result-next").hidden = w.localRank >= w.indices.length;
   }
 
-  /* The map shows one world's levels, easiest (bottom) to hardest (top) -- the reverse of the stored
-     hardest-first order, which only matters for picking today's rotation -- on a hand-placed zigzag trail, the
+  /* The map shows one world's levels on a hand-placed zigzag trail, level 1 (the easiest) at the bottom and harder
+     ones above it, in worlds()'s own order so a node's number is the number the game screen shows -- the
      same layout idea as a mobile game's world map. Positions are computed, not hand-typed, so they stay correct
      if the puzzle count ever changes, and the map's own on-screen width is set to the exact pixel value its
      coordinates use, so the trail line and the level circles can never drift apart on a wider screen. */
   function renderLevelMap(balls) {
     const mount = $("level-map");
     const world = worlds().find((w) => w.balls === balls);
-    const indices = world.indices.slice().reverse(); // easiest first for display (bottom of the climb)
+    const indices = world.indices; // easiest first: position 0 is level 1, at the bottom of the climb
     const n = indices.length;
     $("map-title").textContent = `World ${balls}: ${WORLD_NAMES[balls] || balls + "-ball levels"}`;
 
