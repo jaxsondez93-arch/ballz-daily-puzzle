@@ -32,7 +32,8 @@
    "aimsTried": 781,
    "clearingAims": 1
   },
-  "source": "turn 13 of the project's board tree -- 1 of 781 possible aims clear it"
+  "source": "turn 13 of the project's board tree -- 1 of 781 possible aims clear it",
+  "order": 35
  },
  {
   "id": 14,
@@ -68,7 +69,8 @@
    "aimsTried": 3905,
    "clearingAims": 3
   },
-  "source": "turn 15 of the project's board tree -- 1 of 781 possible aims clear it"
+  "source": "turn 15 of the project's board tree -- 1 of 781 possible aims clear it",
+  "order": 4
  },
  {
   "id": 16,
@@ -104,7 +106,8 @@
    "aimsTried": 781,
    "clearingAims": 1
   },
-  "source": "turn 17 of the project's board tree -- 1 of 781 possible aims clear it"
+  "source": "turn 17 of the project's board tree -- 1 of 781 possible aims clear it",
+  "order": 3
  },
  {
   "id": 19,
@@ -134,7 +137,8 @@
    "aimsTried": 3905,
    "clearingAims": 1
   },
-  "source": "turn 20 of the project's board tree -- 1 of 781 possible aims clear it"
+  "source": "turn 20 of the project's board tree -- 1 of 781 possible aims clear it",
+  "order": 5
  },
  {
   "id": 18,
@@ -175,7 +179,8 @@
    "aimsTried": 3905,
    "clearingAims": 11
   },
-  "source": "turn 19 of the project's board tree -- 2 of 781 possible aims clear it"
+  "source": "turn 19 of the project's board tree -- 2 of 781 possible aims clear it",
+  "order": 2
  },
  {
   "id": 0,
@@ -224,7 +229,8 @@
    "clearingAims": 8
   },
   "source": "turn 1 of the project's board tree -- 4 of 781 possible aims clear it",
-  "treeBoard": 1
+  "treeBoard": 1,
+  "order": 29
  },
  {
   "id": 26,
@@ -259,7 +265,8 @@
    "aimsTried": 3905,
    "clearingAims": 6
   },
-  "source": "turn 27 of the project's board tree -- 4 of 781 possible aims clear it"
+  "source": "turn 27 of the project's board tree -- 4 of 781 possible aims clear it",
+  "order": 1
  },
  {
   "id": 2,
@@ -297,7 +304,8 @@
    "aimsTried": 3905,
    "clearingAims": 60
   },
-  "source": "turn 3 of the project's board tree -- 7 of 781 possible aims clear it"
+  "source": "turn 3 of the project's board tree -- 7 of 781 possible aims clear it",
+  "order": 11
  },
  {
   "id": 15,
@@ -328,7 +336,8 @@
    "aimsTried": 3905,
    "clearingAims": 109
   },
-  "source": "turn 16 of the project's board tree -- 23 of 781 possible aims clear it"
+  "source": "turn 16 of the project's board tree -- 23 of 781 possible aims clear it",
+  "order": 1
  },
  {
   "id": 3,
@@ -361,7 +370,8 @@
    "aimsTried": 3905,
    "clearingAims": 208
   },
-  "source": "turn 4 of the project's board tree -- 47 of 781 possible aims clear it"
+  "source": "turn 4 of the project's board tree -- 47 of 781 possible aims clear it",
+  "order": 6
  },
  {
   "id": 4,
@@ -389,7 +399,8 @@
    "aimsTried": 3905,
    "clearingAims": 295
   },
-  "source": "turn 5 of the project's board tree -- 68 of 781 possible aims clear it"
+  "source": "turn 5 of the project's board tree -- 68 of 781 possible aims clear it",
+  "order": 3
  },
  {
   "id": 9,
@@ -420,7 +431,8 @@
    "aimsTried": 3905,
    "clearingAims": 290
   },
-  "source": "turn 10 of the project's board tree -- 72 of 781 possible aims clear it"
+  "source": "turn 10 of the project's board tree -- 72 of 781 possible aims clear it",
+  "order": 4
  },
  {
   "id": 5,
@@ -443,7 +455,8 @@
    "aimsTried": 781,
    "clearingAims": 96
   },
-  "source": "turn 6 of the project's board tree -- 96 of 781 possible aims clear it"
+  "source": "turn 6 of the project's board tree -- 96 of 781 possible aims clear it",
+  "order": 2
  },
  {
   "id": 6,
@@ -474,7 +487,8 @@
    "aimsTried": 781,
    "clearingAims": 208
   },
-  "source": "turn 7 of the project's board tree -- 208 of 781 possible aims clear it"
+  "source": "turn 7 of the project's board tree -- 208 of 781 possible aims clear it",
+  "order": 1
  },
  {
   "id": "tree-34e7f24b71cfa0eb",
@@ -533,7 +547,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 3
-  }
+  },
+  "order": 38
  },
  {
   "id": "tree-d9a480f0fd95894a",
@@ -582,7 +597,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 7
-  }
+  },
+  "order": 30
  },
  {
   "id": "tree-a04c400ebc69c79e",
@@ -626,7 +642,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 12
-  }
+  },
+  "order": 23
  },
  {
   "id": "tree-3e539db3707791bb",
@@ -680,7 +697,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 4
-  }
+  },
+  "order": 37
  },
  {
   "id": "tree-3f5a2293e2700657",
@@ -714,7 +732,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 6
-  }
+  },
+  "order": 33
  },
  {
   "id": "tree-e8eaf9dcb55cb960",
@@ -768,7 +787,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 3
-  }
+  },
+  "order": 39
  },
  {
   "id": "tree-607746f1f46c1fb5",
@@ -817,7 +837,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 7
-  }
+  },
+  "order": 31
  },
  {
   "id": "tree-3c8b22ff69535a43",
@@ -876,7 +897,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 3
-  }
+  },
+  "order": 40
  },
  {
   "id": "tree-7412cdd724a0e41d",
@@ -935,7 +957,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 10
-  }
+  },
+  "order": 25
  },
  {
   "id": "tree-868d3064b4090326",
@@ -989,7 +1012,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 3
-  }
+  },
+  "order": 41
  },
  {
   "id": "tree-306a928dd01bd7eb",
@@ -1028,7 +1052,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 7
-  }
+  },
+  "order": 32
  },
  {
   "id": "tree-4b35841a36e2ecde",
@@ -1067,7 +1092,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 89
-  }
+  },
+  "order": 9
  },
  {
   "id": "tree-b8cec5b287770186",
@@ -1106,7 +1132,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 34
-  }
+  },
+  "order": 14
  },
  {
   "id": "tree-d9bf29c9f810c43b",
@@ -1145,7 +1172,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 10
-  }
+  },
+  "order": 26
  },
  {
   "id": "tree-589fded3ed820901",
@@ -1189,7 +1217,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 6
-  }
+  },
+  "order": 34
  },
  {
   "id": "tree-c2de8e15dc5f0ccf",
@@ -1223,7 +1252,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 127
-  }
+  },
+  "order": 7
  },
  {
   "id": "tree-3302211363e7d523",
@@ -1267,7 +1297,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 9
-  }
+  },
+  "order": 28
  },
  {
   "id": "tree-012a928f8dd4214b",
@@ -1301,7 +1332,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 87
-  }
+  },
+  "order": 10
  },
  {
   "id": "tree-a852c0f45e0a8d1c",
@@ -1355,7 +1387,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 2
-  }
+  },
+  "order": 43
  },
  {
   "id": "tree-6eadc27481675fc6",
@@ -1389,7 +1422,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 57
-  }
+  },
+  "order": 12
  },
  {
   "id": "tree-6fa40ce75140ae39",
@@ -1428,7 +1462,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 10
-  }
+  },
+  "order": 27
  },
  {
   "id": "tree-8ce792f8310b8ea4",
@@ -1472,7 +1507,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 5
-  }
+  },
+  "order": 36
  },
  {
   "id": "tree-29ea262bc791c4e1",
@@ -1516,7 +1552,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 34
-  }
+  },
+  "order": 15
  },
  {
   "id": "tree-c5b0dde68aaccf86",
@@ -1555,7 +1592,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 33
-  }
+  },
+  "order": 17
  },
  {
   "id": "tree-a1cd13b1a68052f9",
@@ -1594,7 +1632,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 44
-  }
+  },
+  "order": 13
  },
  {
   "id": "tree-8e5769997ef202f9",
@@ -1648,7 +1687,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 3
-  }
+  },
+  "order": 42
  },
  {
   "id": "tree-2a8c7dd562570a93",
@@ -1682,7 +1722,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 34
-  }
+  },
+  "order": 16
  },
  {
   "id": "tree-1a1802ae0c03598e",
@@ -1726,7 +1767,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 25
-  }
+  },
+  "order": 20
  },
  {
   "id": "tree-9ad19ac519d2dcf9",
@@ -1765,7 +1807,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 19
-  }
+  },
+  "order": 22
  },
  {
   "id": "tree-7a3402736943cb4b",
@@ -1814,7 +1857,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 28
-  }
+  },
+  "order": 18
  },
  {
   "id": "tree-3c73eac917a2e155",
@@ -1848,7 +1892,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 24
-  }
+  },
+  "order": 21
  },
  {
   "id": "tree-657478543f4b328e",
@@ -1892,7 +1937,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 26
-  }
+  },
+  "order": 19
  },
  {
   "id": "tree-bdbe9775625ebfd1",
@@ -1936,7 +1982,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 11
-  }
+  },
+  "order": 24
  },
  {
   "id": "tree-24e9d1764d661918",
@@ -1980,7 +2027,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 2
-  }
+  },
+  "order": 44
  },
  {
   "id": "tree-5c2863c2aaddd3d8",
@@ -2014,7 +2062,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 96
-  }
+  },
+  "order": 8
  },
  {
   "id": "tree-b11eec99c01b7a29",
@@ -2048,7 +2097,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 268
-  }
+  },
+  "order": 5
  },
  {
   "id": "tree-c47f245cbbb122a8",
@@ -2097,7 +2147,8 @@
    "cleared": true,
    "aimsTried": 3905,
    "clearingAims": 1
-  }
+  },
+  "order": 45
  },
  {
   "id": "tree-c1d59eb8444ba264",
@@ -2156,7 +2207,8 @@
    "cleared": true,
    "aimsTried": 15623,
    "clearingAims": 1
-  }
+  },
+  "order": 46
  },
  {
   "id": "tree-4323f32cfc3fb0c6",

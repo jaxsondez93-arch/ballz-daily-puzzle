@@ -90,8 +90,7 @@
     return open >= 0 ? open : Math.floor(Date.now() / 86400000) % puzzles.length;
   }
 
-  /* A "world" is every puzzle sharing a ball count, ordered easiest (the most shots clear it) to hardest --
-     the same order the level map climbs. Returns [{balls, indices: [globalIndex, ...]}, ...] sorted by balls. */
+  /* A "world" is every puzzle sharing a ball count, in level-number order -- the order the level map climbs. Returns [{balls, indices: [globalIndex, ...]}, ...] sorted by balls. */
   function worlds() {
     const byBalls = new Map();
     PUZZLES.forEach((p, i) => {
@@ -100,7 +99,9 @@
       byBalls.get(b).push(i);
     });
     return Array.from(byBalls.keys()).sort((a, b) => a - b).map((balls) => {
-      const indices = byBalls.get(balls).sort((a, b) => clearChance(PUZZLES[b].best) - clearChance(PUZZLES[a].best));
+      // each level keeps the number the level adder gave it; new ones join on top, and today's level is always the highest
+      const place = (i) => PUZZLES[i].today ? 1e12 : PUZZLES[i].order || 1e9 + (PUZZLES[i].treeBoard || 0);
+      const indices = byBalls.get(balls).sort((a, b) => place(a) - place(b));
       return { balls, indices };
     });
   }
