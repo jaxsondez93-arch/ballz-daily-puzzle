@@ -223,7 +223,9 @@
    "aimsTried": 781,
    "clearingAims": 4
   },
-  "source": "turn 1 of the project's board tree -- 4 of 781 possible aims clear it"
+  "source": "turn 1 of the project's board tree -- 4 of 781 possible aims clear it",
+  "treeBoard": 1,
+  "today": true
  },
  {
   "id": 26,
