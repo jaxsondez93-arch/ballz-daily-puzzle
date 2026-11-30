@@ -2,7 +2,7 @@
    screen -- switched by a tiny hash router (#, #menu, #sections, #section-B, #level-N) instead of one long
    scrolling page holding everything at once, the same shape as a mobile game's navigation. Levels are grouped
    into "worlds" by how many balls each shot gets (1, 2 or 3), and within a world ordered easiest to hardest by
-   how many of the 781 possible aims actually clear each one -- only genuinely SOLVED levels appear at all
+   how many of the solver's shots actually clear each one -- only genuinely SOLVED levels appear at all
    (clearingAims >= 1). Every level can be shot as many times as you like; what's recorded is your BEST attempt,
    not your first or your latest, so trying again can only ever help your score, and it's saved to this
    browser's localStorage, which is still there next time you open the page, closed tab or not. The game is
@@ -67,12 +67,14 @@
 
   let PUZZLES = null, TODAY_INDEX = 0, SELECTED_INDEX = 0;
 
+  /* Today's level is the board the solver has not beaten yet: the first one, in number order, that none of its shots clears (the level adder
+     marks it). When it is beaten, the adder moves the mark to the next one. Without a mark, the levels take turns, one a day. */
   function pickToday(puzzles) {
-    const dayNumber = Math.floor(Date.now() / 86400000); // days since the Unix epoch, same for everyone on the same UTC day
-    return dayNumber % puzzles.length;
+    const open = puzzles.findIndex((p) => p.today);
+    return open >= 0 ? open : Math.floor(Date.now() / 86400000) % puzzles.length;
   }
 
-  /* A "world" is every puzzle sharing a ball count, ordered easiest (most of the 781 aims clear it) to hardest --
+  /* A "world" is every puzzle sharing a ball count, ordered easiest (the most shots clear it) to hardest --
      the same order the level map climbs. Returns [{balls, indices: [globalIndex, ...]}, ...] sorted by balls. */
   function worlds() {
     const byBalls = new Map();
@@ -149,6 +151,7 @@
   function renderHome() {
     const earned = PUZZLES.reduce((s, p) => s + starsFor(savedResult(p.id), p.best), 0);
     $("home-star-total").textContent = `${earned} of ${PUZZLES.length * 3} stars`;
+    document.querySelector("#screen-home .tagline").textContent = `${PUZZLES.length} levels. One shot each. Beat the search.`;
   }
 
   const WORLD_NAMES = { 1: "Single Shot", 2: "Double Trouble", 3: "Triple Threat", 4: "Quad Squad" };
@@ -244,10 +247,11 @@
 
     document.title = `Outshoot — level ${w.localRank} of ${w.indices.length}`;
     $("the-rank").textContent = `World ${w.balls} · Level ${w.localRank} of ${w.indices.length}`;
-    $("best-damage").textContent = data.best.damage;
+    const counted = data.best.aimsTried > 0; // false while the solver is still working on this board
+    $("best-damage").textContent = counted ? data.best.damage : "?";
     $("best-total").textContent = data.best.totalHealth;
-    $("aims-tried").textContent = data.best.clearingAims.toLocaleString() + " of " + data.best.aimsTried.toLocaleString();
-    $("selected-note").textContent = index === TODAY_INDEX ? "Today's featured level." : "";
+    $("aims-tried").textContent = counted ? data.best.clearingAims.toLocaleString() + " of " + data.best.aimsTried.toLocaleString() : "working on it";
+    $("selected-note").textContent = index !== TODAY_INDEX ? "" : !data.today ? "Today's level." : data.best.aimsTried > 0 ? "Today's level: the solver has not cleared it. Can you?" : "Today's level: the solver is working on it. Beat it first!";
     fitStage(); // after the title is in: it can wrap onto a second line and move the board down
     if (document.fonts) document.fonts.ready.then(fitStage);
 
@@ -355,7 +359,8 @@
     $("result-damage").textContent = result.damage;
     $("result-total").textContent = total;
     const tie = result.damage === knownBest, beat = result.damage > knownBest;
-    $("result-verdict").textContent = tie ? "Matches the best of 781 aims." : beat ? "Beats every one of 781 aims." : `Search's best: ${knownBest}.`;
+    const tried = data.best.aimsTried.toLocaleString();
+    $("result-verdict").textContent = !data.best.aimsTried ? "The solver has not finished this board yet." : tie ? "Matches the best of " + tried + " shots." : beat ? "Beats every one of the solver's " + tried + " shots!" : `Search's best: ${knownBest}.`;
     if (result.at === best.at) {
       $("result-best-note").hidden = true;
     } else {
