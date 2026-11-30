@@ -1,7 +1,7 @@
 /* Lets the installed app open with no connection (the game assets, the puzzle list, everything already
    visited) -- network first so a visitor who's online always gets the current puzzle rotation, falling back
    to whatever was cached the last time this exact file was fetched. */
-const CACHE = "outshoot-v10"; // bump this on any deploy that changes how files reference each other --
+const CACHE = "outshoot-v11"; // bump this on any deploy that changes how files reference each other --
 // "network first" still means an in-flight page can serve one fetch from the new deploy and another from
 // whatever this cache already held, mixing an old file with a new one. Bumping it forces every file to be
 // refetched together instead of serving that stale mix (confirmed: an old parallax.js paired with a new

@@ -126,6 +126,7 @@
      #level-N     the game, for level N (1-based, global) -- shareable and survives a reload. */
   const SCREENS = ["splash", "home", "sections", "map", "game", "result"];
   function showScreen(name) {
+    if (name !== "game" && name !== "result") Scenery.backdrop(null);
     SCREENS.forEach((s) => $("screen-" + s).classList.toggle("active", s === name)); window.scrollTo(0, 0);
     document.body.classList.toggle("playing", name === "game");       // no page scrolling while aiming
   }
@@ -268,6 +269,7 @@
     SELECTED_INDEX = index;
     const data = PUZZLES[index];
     const w = worldOf(index);
+    Scenery.backdrop(w.localRank);
     const game = $("game");
     const engine = prepare();
     curtain(!engine.done);                                   // already ready: no loading screen at all
@@ -416,7 +418,8 @@
     $("map-message").textContent = message || "";
     $("map-message").hidden = !message;
 
-    const w = Math.max(260, Math.min(420, mount.parentElement.clientWidth || 340));
+    const box = getComputedStyle(mount.parentElement), inside = mount.parentElement.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
+    const w = Math.max(260, Math.min(420, inside || 340));
     const rowH = 84, pad = 40, h = n > 1 ? pad * 2 + (n - 1) * rowH : pad * 2 + 20;
     mount.style.width = w + "px";
     mount.style.height = h + "px";
@@ -446,6 +449,11 @@
     });
 
     mount.innerHTML = svg + nodes;
+    // the lands behind the trail, then start the view at the highest level that is open (not counting today's)
+    Scenery.paintMap($("map-scenery"), n, h, pad, rowH, Math.round(mount.getBoundingClientRect().top - $("screen-map").getBoundingClientRect().top), $("screen-map").clientWidth);
+    let reached = 0;
+    indices.forEach((g, k) => { if (g !== TODAY_INDEX && isOpen(g)) reached = k; });
+    window.scrollTo(0, Math.max(0, mount.getBoundingClientRect().top + window.scrollY + pos[reached].y - window.innerHeight * 0.65));
     mount.querySelectorAll(".level-node").forEach((btn) => {
       btn.addEventListener("click", () => { location.hash = "#level-" + (Number(btn.dataset.index) + 1); });
     });

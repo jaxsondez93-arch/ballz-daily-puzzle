@@ -173,10 +173,18 @@ body.playing #screen-game > .wrap { padding:.35rem .6rem 0; }
 .cloud-drift.fast { animation-duration: 22s; animation-direction: reverse; }
 @keyframes cloudDrift { from { transform: translateX(0); } to { transform: translateX(-400px); } }
 .cloud-shadow { fill: #bcd9ea; }
+/* The lands of the climb (scenery.js). */
+#land-backdrop { position:absolute; inset:0; z-index:3; overflow:hidden; }
+.land svg { display:block; }
+.under > .note { color:#fff; background:rgba(0,0,0,.45); border-radius:8px; }
+#map-scenery { position:absolute; top:0; left:0; right:0; overflow:hidden; pointer-events:none; }
+.land { position:absolute; left:0; right:0; }
+.land-sign { position:absolute; white-space:nowrap; background:var(--card); color:var(--ink); border:3px solid var(--wood-dark); border-radius:10px; padding:.1rem .6rem; font:400 .85rem var(--font-display); letter-spacing:.03em; box-shadow:0 3px 0 rgba(0,0,0,.25); }
 </style></head>
 <body>
 
 <div class="parallax" aria-hidden="true">
+  <div id="land-backdrop" hidden></div>
   <svg id="cloud-layer-near" class="layer" data-depth="10" viewBox="0 0 400 200" preserveAspectRatio="xMidYMin slice" style="top:0;height:48%"></svg>
   <svg id="cloud-layer-far" class="layer" data-depth="18" viewBox="0 0 400 200" preserveAspectRatio="xMidYMin slice" style="top:14%;height:40%"></svg>
   <!-- Each ground layer closes its path down to y=100 (the very bottom of its own box), so there is never a
@@ -218,6 +226,7 @@ body.playing #screen-game > .wrap { padding:.35rem .6rem 0; }
 </div>
 
 <div id="screen-map" class="screen">
+  <div id="map-scenery" aria-hidden="true"></div>
   <div class="wrap">
     <div class="screen-header"><button type="button" class="btn ghost" id="map-back">&larr; Worlds</button><h1 id="map-title">Choose a level</h1></div>
     <p class="note" style="background:rgba(255,255,255,.7);padding:.6rem .9rem;border-radius:12px">Easiest at the bottom, hardest at the top. Get at least one star to open the next level.</p>
@@ -263,5 +272,5 @@ body.playing #screen-game > .wrap { padding:.35rem .6rem 0; }
   </div>
 </div>
 
-<script src="scene.js?v=11"></script><script src="parallax.js?v=11"></script><script src="app.js?v=11"></script>
+<script src="scene.js?v=12"></script><script src="parallax.js?v=12"></script><script src="scenery.js?v=12"></script><script src="app.js?v=12"></script>
 </body></html>
