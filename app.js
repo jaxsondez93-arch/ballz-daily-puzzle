@@ -420,20 +420,16 @@
     $("map-message").textContent = message || "";
     $("map-message").hidden = !message;
 
-    const box = getComputedStyle(mount.parentElement), inside = mount.parentElement.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
-    const w = Math.max(260, Math.min(420, inside || 340));
-    const rowH = 84, pad = 40, h = n > 1 ? pad * 2 + (n - 1) * rowH : pad * 2 + 20;
+    // as wide as the screen allows (the trail's shapes spread across it), set free of the narrow text column
+    const screen = $("screen-map").clientWidth, w = Math.max(280, Math.min(960, screen - 24));
+    const plan = Scenery.layout(n, w), h = plan.height;
     mount.style.width = w + "px";
     mount.style.height = h + "px";
+    mount.style.marginLeft = (mount.parentElement.clientWidth - w) / 2 - parseFloat(getComputedStyle(mount.parentElement).paddingLeft) + "px";
 
-    const pos = indices.map((globalIndex, rowFromBottom) => {
-      const y = h - pad - rowFromBottom * rowH;
-      const t = rowFromBottom % 4; // zigzag: left, center-left, center-right, right, repeat
-      const x = pad + [0, 0.33, 0.67, 1][t] * (w - pad * 2);
-      return { globalIndex, x, y };
-    });
+    const pos = indices.map((globalIndex, k) => ({ globalIndex, x: plan.points[k].x, y: plan.points[k].y }));
 
-    let svg = `<svg class="trail" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${pos.map((p) => p.x + "," + p.y).join(" ")}" fill="none" stroke="var(--card-line)" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/></svg>`;
+    let svg = `<svg class="trail" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${Scenery.trail(plan.points)}" fill="none" stroke="var(--wood-dark)" stroke-width="12" stroke-linecap="round" opacity=".28"/><path d="${Scenery.trail(plan.points)}" fill="none" stroke="var(--card)" stroke-width="5" stroke-dasharray="2 11" stroke-linecap="round"/></svg>`;
 
     let nodes = "";
     pos.forEach((p, localRank) => {
@@ -452,7 +448,7 @@
 
     mount.innerHTML = svg + nodes;
     // the lands behind the trail, then start the view at the highest level that is open (not counting today's)
-    Scenery.paintMap($("map-scenery"), n, h, pad, rowH, Math.round(mount.getBoundingClientRect().top - $("screen-map").getBoundingClientRect().top), $("screen-map").clientWidth);
+    Scenery.paintMap($("map-scenery"), plan, Math.round(mount.getBoundingClientRect().top - $("screen-map").getBoundingClientRect().top), screen);
     let reached = 0;
     indices.forEach((g, k) => { if (g !== TODAY_INDEX && isOpen(g)) reached = k; });
     window.scrollTo(0, Math.max(0, mount.getBoundingClientRect().top + window.scrollY + pos[reached].y - window.innerHeight * 0.65));
