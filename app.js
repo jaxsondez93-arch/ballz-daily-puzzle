@@ -213,8 +213,24 @@
     window.addEventListener("hashchange", route);
   }
 
+  /* The version on the main menu, with what changed in each one (version.json). */
+  async function showVersion() {
+    try {
+      const log = await (await fetch("version.json", { cache: "no-cache" })).json();
+      $("version-number").textContent = "Version " + log.versions[0].version;
+      $("version-list").innerHTML = "";
+      for (const v of log.versions) {
+        const head = document.createElement("h3"), list = document.createElement("ul");
+        head.textContent = v.version + " · " + v.date;
+        for (const text of v.changes) { const item = document.createElement("li"); item.textContent = text; list.appendChild(item); }
+        $("version-list").append(head, list);
+      }
+    } catch (e) { $("version").hidden = true; }
+  }
+
   async function main() {
     wireNav();
+    showVersion();
     Board.load().catch(() => {}); // fetch what the board needs straight away
     route(); // shows the splash screen at once; screens that need PUZZLES show a loading note until it arrives
     try { PUZZLES = await (await fetch("puzzles.json")).json(); }
@@ -272,7 +288,7 @@
         over() {
           setTimeout(() => { if (!mine.stopped && $("screen-game").classList.contains("active")) showResultScreen(result, kept, data); }, 500);
         },
-      });
+      }, w.localRank);
       say(HOW);
     } catch (e) {
       if (!mine.stopped) say("Could not set up the board: " + e.message);

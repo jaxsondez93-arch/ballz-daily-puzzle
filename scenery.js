@@ -381,5 +381,13 @@
   }
   window.addEventListener("resize", function () { if (current != null) backdrop(current); });
 
-  window.Scenery = { layout: layout, trail: trail, paintMap: paintMap, backdrop: backdrop, landName: function (level) { return nameOf(landOf(level)); } };
+  /* The same land, shaped to fill a game board `W` by `H`. */
+  function boardArt(holder, level, W, H) {
+    var art = picture(landOf(level), W, H, null);
+    art.setAttribute("preserveAspectRatio", "xMidYMax slice"); art.removeAttribute("width"); art.removeAttribute("height");
+    holder.innerHTML = ""; holder.appendChild(art);
+  }
+  function palette(level) { var L = landAt(landOf(level)); return { index: landOf(level), sky: L.sky, high: L.high, back: L.back, front: L.front }; }
+
+  window.Scenery = { boardArt: boardArt, palette: palette, layout: layout, trail: trail, paintMap: paintMap, backdrop: backdrop, landName: function (level) { return nameOf(landOf(level)); } };
 })();

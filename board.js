@@ -5,6 +5,17 @@
 (function () {
   "use strict";
   var LAUNCH = { x: 360, y: 90 }, STEPS_PER_SECOND = 60;
+  /* Each land has its own set of target colours; the balls take turns through six colours, starting somewhere new in each land. */
+  var TARGET_SETS = [
+    [["#ffe17a", "#f0a420"], ["#ffa08a", "#e5503a"], ["#8ee8d8", "#1f9f94"], ["#d3b0ff", "#7a4fd0"], ["#9fd0ff", "#2f6fd0"]],
+    [["#ff9ec4", "#e0407f"], ["#ffd06a", "#e07a18"], ["#a8e66a", "#4f9a22"], ["#9fd0ff", "#2f6fd0"], ["#d3b0ff", "#7a4fd0"]],
+    [["#8ee8d8", "#1f9f94"], ["#c9a6ff", "#6a3fc4"], ["#ff9ec4", "#d43c78"], ["#ffe17a", "#e89a12"], ["#ffa08a", "#d8412c"]],
+    [["#fff1d2", "#d9a24e"], ["#9fe0ff", "#2284c4"], ["#ffb08a", "#d95a2a"], ["#c4f08a", "#5a9c26"], ["#e8b0ff", "#9a4ac4"]]
+  ];
+  var BALLS = [["#ffd27a", "#ff6b4a", "#7a2a18"], ["#a8f4ff", "#1fa8d8", "#0b4a66"], ["#e6b8ff", "#9a4fe0", "#3f1a66"],
+    ["#d8ff9a", "#5cbf2a", "#235c10"], ["#ffc2e0", "#ff4fa0", "#70143f"], ["#fff2a0", "#f2b705", "#6b4a00"]];
+  var theme = { index: 0, front: "#7a4518", back: "#d98a3d" };
+  function ballColour(id) { return BALLS[(theme.index + (id || 1) - 1) % BALLS.length]; }
   var canvas, ctx, sim, E, level = null, view = "idle", aim = null, run = null, sparks = [], done = null, frameAsked = false, speed = 1, last = 0, clock = 0;
 
   /* ---------- sound: a few tones made on the spot ---------- */
@@ -26,14 +37,13 @@
   };
 
   /* ---------- drawing ---------- */
-  var COLOURS = [["#ffe17a", "#f0a420"], ["#ffa08a", "#e5503a"], ["#8ee8d8", "#1f9f94"], ["#d3b0ff", "#7a4fd0"], ["#9fd0ff", "#2f6fd0"]];
   function path(points, x, y, grow) {
     ctx.beginPath();
     points.forEach(function (p, i) { ctx[i ? "lineTo" : "moveTo"](x + p[0] * grow, y + p[1] * grow); });
     ctx.closePath();
   }
   function target(x, y, hp, alpha) {
-    var shape = E.block_vertices.map(function (v) { return [v[0] / E.ws, v[1] / E.ws]; }), c = COLOURS[Math.max(0, Math.min(hp, COLOURS.length) - 1)];
+    var shape = E.block_vertices.map(function (v) { return [v[0] / E.ws, v[1] / E.ws]; }), set = TARGET_SETS[theme.index % TARGET_SETS.length], c = set[Math.max(0, Math.min(hp, set.length) - 1)];
     var r = Math.max.apply(null, shape.map(function (p) { return Math.hypot(p[0], p[1]); }));
     ctx.globalAlpha = alpha;
     ctx.fillStyle = "rgba(0,0,0,.28)"; path(shape, x, y + 7, 1); ctx.fill();
@@ -51,19 +61,21 @@
     ctx.beginPath(); ctx.arc(x, y, r * 0.66, 0, 7); ctx.fillStyle = "#37c86a"; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = "#0f5c2c"; ctx.stroke();
     ctx.fillStyle = "#fff"; ctx.fillRect(x - r * 0.34, y - r * 0.09, r * 0.68, r * 0.18); ctx.fillRect(x - r * 0.09, y - r * 0.34, r * 0.18, r * 0.68);
   }
-  function ball(x, y) {
+  function ball(x, y, id) {
+    var c = ballColour(id);
     var shape = E.ball_vertices.map(function (v) { return [v[0] / E.ws, v[1] / E.ws]; }), r = Math.max.apply(null, shape.map(function (p) { return Math.hypot(p[0], p[1]); }));
-    var glow = ctx.createRadialGradient(x, y, r * 0.2, x, y, r * 2); glow.addColorStop(0, "rgba(255,170,90,.55)"); glow.addColorStop(1, "rgba(255,170,90,0)");
-    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y, r * 2, 0, 7); ctx.fill();
-    var g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.35, 2, x, y, r); g.addColorStop(0, "#fff"); g.addColorStop(0.45, "#ffd27a"); g.addColorStop(1, "#ff6b4a");
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#7a2a18"; ctx.stroke();
+    var glow = ctx.createRadialGradient(x, y, r * 0.2, x, y, r * 2); glow.addColorStop(0, c[1]); glow.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.globalAlpha = 0.55; ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y, r * 2, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    var g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.35, 2, x, y, r); g.addColorStop(0, "#fff"); g.addColorStop(0.45, c[0]); g.addColorStop(1, c[1]);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = c[2]; ctx.stroke();
+    ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.beginPath(); ctx.arc(x, y, r + 3, 0, 7); ctx.stroke();
   }
   function cannon(angle) {
     ctx.save(); ctx.translate(LAUNCH.x, LAUNCH.y); ctx.rotate(angle);
-    ctx.fillStyle = "#d98a3d"; ctx.strokeStyle = "#4a2a12"; ctx.lineWidth = 5;
+    ctx.fillStyle = theme.back; ctx.strokeStyle = "#4a2a12"; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.rect(6, -22, 62, 44); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#ffcf3f"; ctx.fillRect(54, -24, 12, 48); ctx.strokeRect(54, -24, 12, 48); ctx.restore();
-    ctx.beginPath(); ctx.arc(LAUNCH.x, LAUNCH.y, 34, 0, 7); ctx.fillStyle = "#7a4518"; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = "#4a2a12"; ctx.stroke();
-    ctx.beginPath(); ctx.arc(LAUNCH.x, LAUNCH.y, 13, 0, 7); ctx.fillStyle = "#ffcf3f"; ctx.fill();
+    ctx.beginPath(); ctx.arc(LAUNCH.x, LAUNCH.y, 34, 0, 7); ctx.fillStyle = theme.front; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = "#4a2a12"; ctx.stroke();
+    ctx.beginPath(); ctx.arc(LAUNCH.x, LAUNCH.y, 13, 0, 7); ctx.fillStyle = ballColour(1)[1]; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#fff"; ctx.stroke();
   }
   function words(text, y, size) {
     ctx.font = size + 'px "Luckiest Guy", cursive'; ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -78,16 +90,15 @@
     if (!w || !level) return;
     if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
     ctx.setTransform(canvas.width / 720, 0, 0, canvas.height / 1280, 0, 0);
-    var sky = ctx.createLinearGradient(0, 0, 0, 1280); sky.addColorStop(0, "rgba(28,38,74,.93)"); sky.addColorStop(1, "rgba(14,18,38,.95)");
-    ctx.clearRect(0, 0, 720, 1280); ctx.fillStyle = sky; ctx.fillRect(0, 0, 720, 1280);
-    ctx.fillStyle = "rgba(255,255,255,.07)"; for (var gy = 200; gy < 1280; gy += 90) for (var gx = 45; gx < 720; gx += 90) { ctx.beginPath(); ctx.arc(gx, gy, 3, 0, 7); ctx.fill(); }
+    // see-through, over the land's own picture, with a light shade so pieces stand out on pale skies and dark ones alike
+    ctx.clearRect(0, 0, 720, 1280); ctx.fillStyle = "rgba(12,16,34,.26)"; ctx.fillRect(0, 0, 720, 1280);
 
     var frame = run && run.frames[run.at], blocks = frame ? frame.blocks : level.start;
     blocks.forEach(function (b) { target(b[1], b[2], b[3], b[3] > 0 ? 1 : 0.35); });
     (frame ? frame.pickups : level.pickups).forEach(function (p) { pickup(p[0], p[1], clock); });
     if (run && frame) {
-      for (var back = 5; back > 0; back--) { var old = run.frames[run.at - back * 2]; if (old) old.balls.forEach(function (b) { ctx.fillStyle = "rgba(255,180,110," + (0.22 - back * 0.033) + ")"; ctx.beginPath(); ctx.arc(b[0], b[1], 20 - back * 2.4, 0, 7); ctx.fill(); }); }
-      frame.balls.forEach(function (b) { ball(b[0], b[1]); });
+      for (var back = 5; back > 0; back--) { var old = run.frames[run.at - back * 2]; if (old) old.balls.forEach(function (b) { ctx.globalAlpha = 0.4 - back * 0.06; ctx.fillStyle = ballColour(b[2])[1]; ctx.beginPath(); ctx.arc(b[0], b[1], 20 - back * 2.4, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }); }
+      frame.balls.forEach(function (b) { ball(b[0], b[1], b[2]); });
     }
     sparks = sparks.filter(function (s) { s.life -= dt * 1.8; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 500 * dt; if (s.life <= 0) return false; ctx.globalAlpha = s.life; ctx.fillStyle = s.colour; ctx.fillRect(s.x - 5, s.y - 5, 10, 10); ctx.globalAlpha = 1; return true; });
 
@@ -95,8 +106,8 @@
     if (aim) angle = Math.atan2(aim[1] * 1.5 - LAUNCH.y, aim[0] * 1.5 - LAUNCH.x);
     else if (run) angle = run.angle;
     if (view === "aim" && aim && below(aim)) {
-      ctx.fillStyle = "#fff6e6";
-      for (var d = 90; d <= 330; d += 30) { ctx.globalAlpha = 1 - (d - 90) / 340; ctx.beginPath(); ctx.arc(LAUNCH.x + Math.cos(angle) * d, LAUNCH.y + Math.sin(angle) * d, 7, 0, 7); ctx.fill(); }
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = ballColour(1)[2]; ctx.lineWidth = 3;
+      for (var d = 90; d <= 330; d += 30) { ctx.globalAlpha = 1 - (d - 90) / 340; ctx.beginPath(); ctx.arc(LAUNCH.x + Math.cos(angle) * d, LAUNCH.y + Math.sin(angle) * d, 8, 0, 7); ctx.fill(); ctx.stroke(); }
       ctx.globalAlpha = 1;
     }
     cannon(angle);
@@ -110,7 +121,7 @@
   function record(shot, pickups) {
     var frames = [], watch = function (k, balls, blocks, left) {
       var b = [], t = [];
-      balls.forEach(function (x) { if (x.active) b.push([x.x / E.ws, x.y / E.ws]); });
+      balls.forEach(function (x) { if (x.active) b.push([x.x / E.ws, x.y / E.ws, x.id]); });
       blocks.forEach(function (x, uid) { t.push([uid, x.bx / E.ws, x.by / E.ws, x.hp]); });
       frames.push({ balls: b, blocks: t, pickups: left.map(function (p) { return [p[0], p[1]]; }) });
     };
@@ -177,7 +188,10 @@
   window.Board = {
     /* Puts a level's scene { balls, blocks: [[x, y, health]], pickups } on the board, ready for one shot.
        on.fired(outcome) runs the moment the shot is let go, on.over(outcome) when the flight has been shown. */
-    show: function (scene, on) {
+    show: function (scene, on, number) {
+      // the board wears the same land as this level's stretch of the map
+      theme = window.Scenery.palette(number || 1);
+      window.Scenery.boardArt(document.getElementById("board-land"), number || 1, 480, 853);
       if (!canvas) {
         canvas = document.getElementById("board"); ctx = canvas.getContext("2d");
         wire();
