@@ -256,8 +256,8 @@
    "damage": 10,
    "totalHealth": 10,
    "cleared": true,
-   "aimsTried": 781,
-   "clearingAims": 4
+   "aimsTried": 3905,
+   "clearingAims": 6
   },
   "source": "turn 27 of the project's board tree -- 4 of 781 possible aims clear it"
  },
@@ -2220,10 +2220,10 @@
   "turn": 3,
   "treeBoard": 40,
   "best": {
-   "damage": 0,
+   "damage": 12,
    "totalHealth": 13,
    "cleared": false,
-   "aimsTried": 0,
+   "aimsTried": 3905,
    "clearingAims": 0
   },
   "today": true
