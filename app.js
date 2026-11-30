@@ -46,6 +46,22 @@
     return 0;
   }
 
+  // How likely a random one of the solver's shots is to clear a level, and the name for that chance. A level gets the
+  // rarest name whose chance it still reaches; anything rarer than the last row keeps the last name.
+  const RARITY = [[1, "Guaranteed"], [0.9, "Certain"], [0.8, "Infallible"], [0.75, "Abundant"], [2 / 3, "Frequent"], [1 / 2, "Standard"],
+    [0.4, "Likely"], [1 / 3, "Familiar"], [1 / 4, "Unusual"], [1 / 5, "Occasional"], [1 / 6, "Scarce"], [1 / 7, "Select"], [1 / 8, "Limited"],
+    [1 / 10, "Rare"], [1 / 12, "Elusive"], [1 / 15, "Precious"], [1 / 20, "Exceptional"], [1 / 25, "Exotic"], [1 / 30, "Prized"],
+    [1 / 50, "Magnificent"], [1 / 100, "Extraordinary"], [1 / 200, "Mystical"], [1 / 500, "Ascendant"], [1 / 1000, "Divine"],
+    [1 / 2000, "Celestial"], [1 / 3905, "Transcendent"]];
+  const clearChance = (best) => best.aimsTried ? best.clearingAims / best.aimsTried : 0;
+  function chanceText(best) {
+    const chance = clearChance(best);
+    if (!chance) return "0% · Unbeaten";
+    const percent = 100 * chance;
+    const shown = percent >= 10 ? +percent.toFixed(1) : percent >= 1 ? +percent.toFixed(2) : +percent.toPrecision(4);
+    return shown + "% · " + (RARITY.find((r) => chance >= r[0] - 1e-12) || RARITY[RARITY.length - 1])[1];
+  }
+
   // The game iframe is always 480x853 (its own native size, matching every aim coordinate on this page);
   // below that width it must be scaled down visually and for hit-testing, or the right/bottom edge of the
   // board is clipped by .stage's overflow and cannot be tapped at all. transform-origin is already 0 0 in
@@ -84,7 +100,7 @@
       byBalls.get(b).push(i);
     });
     return Array.from(byBalls.keys()).sort((a, b) => a - b).map((balls) => {
-      const indices = byBalls.get(balls).sort((a, b) => PUZZLES[b].best.clearingAims - PUZZLES[a].best.clearingAims);
+      const indices = byBalls.get(balls).sort((a, b) => clearChance(PUZZLES[b].best) - clearChance(PUZZLES[a].best));
       return { balls, indices };
     });
   }
@@ -264,7 +280,7 @@
     const counted = data.best.aimsTried > 0; // false while the solver is still working on this board
     $("best-damage").textContent = counted ? data.best.damage : "?";
     $("best-total").textContent = data.best.totalHealth;
-    $("aims-tried").textContent = counted ? data.best.clearingAims.toLocaleString() + " of " + data.best.aimsTried.toLocaleString() : "working on it";
+    $("aims-tried").textContent = counted ? chanceText(data.best) : "working on it";
     $("selected-note").textContent = index !== TODAY_INDEX ? "" : !data.today ? "Today's level." : data.best.aimsTried > 0 ? "Today's level: the solver has not cleared it. Can you?" : "Today's level: the solver is working on it. Beat it first!";
     fitStage(); // after the title is in: it can wrap onto a second line and move the board down
     if (document.fonts) document.fonts.ready.then(fitStage);
