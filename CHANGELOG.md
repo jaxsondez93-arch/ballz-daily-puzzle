@@ -1,5 +1,8 @@
 # Changes
 
+## 2.3.0 (29 Nov 2026)
+- New Outshoot icon
+
 ## 2.2.0 (29 Nov 2026)
 - The desktop app now updates the game by itself
 

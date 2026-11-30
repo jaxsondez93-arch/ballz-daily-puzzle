@@ -1,6 +1,13 @@
 {
  "versions": [
   {
+   "version": "2.3.0",
+   "date": "29 Nov 2026",
+   "changes": [
+    "New Outshoot icon"
+   ]
+  },
+  {
    "version": "2.2.0",
    "date": "29 Nov 2026",
    "changes": [

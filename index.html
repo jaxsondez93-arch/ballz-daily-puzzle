@@ -5,8 +5,8 @@
 <meta name="description" content="Outshoot: one shot per level. Can you clear the board?">
 <meta name="theme-color" content="#6fc6f2">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="icon" href="icon-192.png?v=18">
+<link rel="apple-touch-icon" href="icon-512.png?v=18">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -198,7 +198,7 @@ body.playing #screen-game > .wrap { padding:.35rem .6rem 0; }
 
 <div id="screen-splash" class="screen active">
   <div class="wrap" id="splash-tap" role="button" tabindex="0" aria-label="Tap to continue">
-    <svg class="logo-mark" viewBox="0 0 512 512" role="img" aria-label="Outshoot logo"><circle cx="256" cy="256" r="246" fill="#fff6e6" stroke="#7a4518" stroke-width="14"/><circle cx="192" cy="200" r="22" fill="#ff6b4a" opacity=".2"/><circle cx="228" cy="232" r="30" fill="#ff6b4a" opacity=".35"/><circle cx="270" cy="270" r="38" fill="#ff6b4a" opacity=".55"/><circle cx="326" cy="326" r="56" fill="#ff6b4a" stroke="#b73f26" stroke-width="8"/><circle cx="300" cy="300" r="18" fill="#fff" opacity=".75"/></svg>
+    <img class="logo-mark" src="icon-512.png?v=18" alt="Outshoot logo">
     <h1>Outshoot</h1>
     <p class="tap-prompt">Tap to play</p>
   </div>
@@ -206,7 +206,7 @@ body.playing #screen-game > .wrap { padding:.35rem .6rem 0; }
 
 <div id="screen-home" class="screen">
   <div class="wrap">
-    <svg class="logo-mark small" viewBox="0 0 512 512" role="img" aria-label="Outshoot logo"><circle cx="256" cy="256" r="246" fill="#fff6e6" stroke="#7a4518" stroke-width="14"/><circle cx="192" cy="200" r="22" fill="#ff6b4a" opacity=".2"/><circle cx="228" cy="232" r="30" fill="#ff6b4a" opacity=".35"/><circle cx="270" cy="270" r="38" fill="#ff6b4a" opacity=".55"/><circle cx="326" cy="326" r="56" fill="#ff6b4a" stroke="#b73f26" stroke-width="8"/><circle cx="300" cy="300" r="18" fill="#fff" opacity=".75"/></svg>
+    <img class="logo-mark small" src="icon-512.png?v=18" alt="Outshoot logo">
     <h1>Outshoot</h1>
     <p class="tagline">14 levels. One shot each. Beat the search.</p>
     <p class="home-stats"><svg viewBox="0 0 24 24"><defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe17a"/><stop offset="1" stop-color="#ffb62e"/></linearGradient></defs><path fill="url(#hs)" stroke="#b8720f" stroke-width="1" d="M12 2l2.9 6.26 6.9.6-5.2 4.6 1.6 6.78L12 16.9l-6.2 3.34 1.6-6.78-5.2-4.6 6.9-.6z"/></svg><span id="home-star-total">— of — stars</span></p>
@@ -278,5 +278,5 @@ body.playing #screen-game > .wrap { padding:.35rem .6rem 0; }
   </div>
 </div>
 
-<script src="parallax.js?v=17"></script><script src="scenery.js?v=17"></script><script src="physics/box2d.js?v=17"></script><script src="physics/sim.js?v=17"></script><script src="board.js?v=17"></script><script src="app.js?v=17"></script>
+<script src="parallax.js?v=18"></script><script src="scenery.js?v=18"></script><script src="physics/box2d.js?v=18"></script><script src="physics/sim.js?v=18"></script><script src="board.js?v=18"></script><script src="app.js?v=18"></script>
 </body></html>
