@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self' https://fonts.gstatic.com; style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; font-src 'self' https://fonts.gstatic.com; style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com; base-uri 'none'; form-action 'none'">
 <title>Outshoot</title>
-<meta name="description" content="14 levels, one shot each: can you out-shoot an exhaustive search of every possible aim?">
+<meta name="description" content="Outshoot: one shot per level. Can you clear the board?">
 <meta name="theme-color" content="#6fc6f2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -87,16 +87,13 @@ p.note { color:var(--ink-soft); font-size:.92rem; }
 .stats { display:flex; flex-wrap:wrap; gap:1.2rem; font-variant-numeric:tabular-nums; }
 .stats div span { display:block; font-size:.74rem; letter-spacing:.06em; text-transform:uppercase; color:var(--gold-dark); font-weight:700; }
 .stats div strong { font-size:1.5rem; font-family:var(--font-display); font-weight:400; color:var(--ink); }
-.stage { position:relative; width:100%; max-width:420px; margin:1rem auto; aspect-ratio:480/853; background:#000; border:4px solid var(--wood-dark); border-radius:16px; overflow:hidden; box-shadow:0 6px 0 rgba(0,0,0,.2); }
-.stage iframe { position:absolute; left:0; top:0; width:480px; height:853px; border:0; transform-origin:0 0; background:#000; }
-/* Opaque and above the iframe: while shown it both hides whatever the real game is doing underneath (its own
-   default starting row, any one-time tutorial hint) and blocks every click from reaching it, so a tap can never
-   land on a board this page hasn't actually finished setting up yet. */
-.board-curtain { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.8rem;
-  background:linear-gradient(var(--sky-top), var(--sky-mid)); color:#fff; font:700 1rem var(--font-body); text-align:center; padding:1rem; }
-.board-curtain[hidden] { display:none; }
-.board-curtain .spinner { width:40px; height:40px; border-radius:50%; border:5px solid rgba(255,255,255,.35); border-top-color:#fff; animation:spin 0.8s linear infinite; }
-@keyframes spin { to { transform:rotate(360deg); } }
+.stage { position:relative; width:100%; max-width:420px; margin:1rem auto; aspect-ratio:480/853; background:transparent; border:4px solid var(--wood-dark); border-radius:16px; overflow:hidden; box-shadow:0 6px 0 rgba(0,0,0,.2); }
+.stage canvas { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+.board-button { position:absolute; z-index:2; font:400 .8rem var(--font-display); letter-spacing:.03em; color:var(--ink); background:var(--card); border:2px solid var(--wood-dark); border-radius:999px; padding:.25rem .65rem; min-height:32px; cursor:pointer; box-shadow:0 3px 0 rgba(0,0,0,.35); }
+.board-button[hidden] { display:none; }
+#board-sound { top:8px; left:8px; }
+#board-speed { top:8px; right:8px; }
+#board-skip { top:8px; right:62px; }
 /* In the flow above the board: pinned to the bottom of the window it covered the board and swallowed the taps. */
 #status { margin:.5rem 0; padding:.45rem .9rem; background:var(--ink); color:#fff6e6; border:2px solid var(--gold); border-radius:999px; text-align:center; font:600 .9rem var(--font-body); }
 #screen-game > .wrap { padding-top:.6rem; }
@@ -110,7 +107,6 @@ body.playing #screen-game > .wrap { padding:.35rem .6rem 0; }
 #screen-game .screen-header h1 { font-size:1.05rem; }
 #screen-game #status { margin:.3rem 0; padding:.2rem .7rem; font-size:.8rem; border-width:1px; }
 #screen-game .stage { margin:0 auto .35rem; border-width:3px; touch-action:none; }
-#screen-game .stage iframe { touch-action:none; }
 .under #selected-note { margin:0 0 .2rem; padding:0; background:none; color:#fff; font-size:.75rem; text-align:center; }
 .under .stats { margin:0 0 .15rem; padding:.3rem .6rem; gap:.2rem .9rem; justify-content:space-between; }
 .under .stats div span { font-size:.6rem; }
@@ -238,11 +234,12 @@ body.playing #screen-game > .wrap { padding:.35rem .6rem 0; }
 <div id="screen-game" class="screen">
   <div class="wrap">
     <div class="screen-header"><button type="button" class="btn ghost" id="game-back">&larr; Levels</button><h1 id="the-rank">—</h1></div>
-        <section id="missing" class="card" hidden><h2>The game files are missing from this build</h2><p>This page needs the game copied in alongside it; see the project's <a href="https://github.com/jaxsondez93-arch/nn-dashboard/blob/main/docs/PLAY.md">setup notes</a>.</p></section>
     <div id="status" role="status" aria-live="polite">Loading&hellip;</div>
     <div class="stage" id="stage">
-      <iframe id="game" title="Outshoot" allow="autoplay"></iframe>
-      <div class="board-curtain" id="board-curtain"><div class="spinner"></div><p>Setting up the level&hellip;</p></div>
+      <canvas id="board" aria-label="Game board: pull to aim, let go to fire"></canvas>
+      <button type="button" class="board-button" id="board-sound">Sound on</button>
+      <button type="button" class="board-button" id="board-speed" aria-label="Playback speed">1x</button>
+      <button type="button" class="board-button" id="board-skip" hidden>Skip</button>
     </div>
     <div class="under">
     <p id="selected-note"></p>
@@ -251,7 +248,7 @@ body.playing #screen-game > .wrap { padding:.35rem .6rem 0; }
       <div><span>Chance to clear</span><strong id="aims-tried">—</strong></div>
       <div><span>Your best</span><strong id="your-best">—</strong></div>
     </div>
-    <p class="note">Game: Falling Ballz (Construct 2), not ours. Scores stay on this device.</p>
+    <p class="note">Physics: Box2D. Scores stay on this device.</p>
     </div>
       </div>
 </div>
@@ -272,5 +269,5 @@ body.playing #screen-game > .wrap { padding:.35rem .6rem 0; }
   </div>
 </div>
 
-<script src="scene.js?v=15"></script><script src="parallax.js?v=15"></script><script src="scenery.js?v=15"></script><script src="app.js?v=15"></script>
+<script src="parallax.js?v=16"></script><script src="scenery.js?v=16"></script><script src="physics/box2d.js?v=16"></script><script src="physics/sim.js?v=16"></script><script src="board.js?v=16"></script><script src="app.js?v=16"></script>
 </body></html>

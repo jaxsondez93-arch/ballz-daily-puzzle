@@ -1,7 +1,7 @@
 {
   "name": "Outshoot",
   "short_name": "Outshoot",
-  "description": "14 levels, one shot each: can you out-shoot an exhaustive search of every possible aim?",
+  "description": "One shot per level. Can you out-shoot the computer's search?",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

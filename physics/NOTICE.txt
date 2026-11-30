@@ -1,0 +1,4 @@
+sim.js is this project's own shot simulator.
+box2d.js is the Box2D physics library (c) 2006-2007 Erin Catto, zlib licence, in the form it was extracted from the runtime of
+another game (FALLING BALLZ). It has not yet been replaced by a copy taken directly from the library's own publisher.
+engine_constants.json holds shapes and settings measured from that same game.
