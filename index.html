@@ -142,6 +142,9 @@ body.playing #screen-game > .wrap { padding:.35rem .6rem 0; }
 .level-node:hover, .level-node:focus-visible { transform:scale(1.08); }
 .level-node.today { border-color:var(--accent-dark); box-shadow:0 4px 0 rgba(0,0,0,.25), 0 0 0 5px rgba(255,107,74,.35); }
 .level-node.played { border-color:#2f8a3a; }
+.level-node.locked { background:#b9b2a6; color:#4d463c; cursor:default; box-shadow:0 2px 0 rgba(0,0,0,.2); }
+.level-node.locked:hover, .level-node.locked:active { transform:none; }
+.level-node .lock { width:24px; height:24px; }
 .level-node .stars { position:absolute; top:-16px; left:50%; transform:translateX(-50%); display:flex; gap:1px; filter:drop-shadow(0 1px 0 rgba(0,0,0,.3)); }
 .level-node .stars svg { width:15px; height:15px; }
 .level-node .today-badge { position:absolute; bottom:-14px; left:50%; transform:translateX(-50%); background:var(--accent); color:#fff;
@@ -217,7 +220,8 @@ body.playing #screen-game > .wrap { padding:.35rem .6rem 0; }
 <div id="screen-map" class="screen">
   <div class="wrap">
     <div class="screen-header"><button type="button" class="btn ghost" id="map-back">&larr; Worlds</button><h1 id="map-title">Choose a level</h1></div>
-    <p class="note" style="background:rgba(255,255,255,.7);padding:.6rem .9rem;border-radius:12px">Easiest at the bottom, hardest at the top.</p>
+    <p class="note" style="background:rgba(255,255,255,.7);padding:.6rem .9rem;border-radius:12px">Easiest at the bottom, hardest at the top. Get at least one star to open the next level.</p>
+    <p class="note" id="map-message" role="status" style="background:#fff1d2;padding:.6rem .9rem;border-radius:12px" hidden></p>
     <div id="level-map"></div>
   </div>
 </div>
@@ -252,11 +256,12 @@ body.playing #screen-game > .wrap { padding:.35rem .6rem 0; }
     <p id="result-best-note" hidden></p>
     <div class="result-actions">
       <button type="button" class="btn accent" id="result-next">Next level</button>
+      <p id="result-locked" hidden>Get at least one star to open the next level.</p>
       <button type="button" class="btn" id="result-replay">Play again</button>
       <button type="button" class="btn ghost" id="result-map">Back to levels</button>
     </div>
   </div>
 </div>
 
-<script src="scene.js?v=9"></script><script src="parallax.js?v=9"></script><script src="app.js?v=9"></script>
+<script src="scene.js?v=10"></script><script src="parallax.js?v=10"></script><script src="app.js?v=10"></script>
 </body></html>

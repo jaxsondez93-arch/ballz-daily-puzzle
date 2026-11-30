@@ -93,6 +93,15 @@
     return { balls: w.balls, indices: w.indices, localRank: w.indices.indexOf(globalIndex) + 1 };
   }
 
+  /* Adventure locks: in each world, level 1 is open and every later level opens once the level before it has at least one star.
+     A level you already have a star on stays open (new levels can slot in as the solver adds them), and today's level is always
+     open, because it is the daily puzzle. */
+  const starred = (i) => starsFor(savedResult(PUZZLES[i].id), PUZZLES[i].best) >= 1;
+  function isOpen(globalIndex) {
+    const w = worldOf(globalIndex), before = w.indices[w.localRank - 2]; // localRank is 1-based
+    return before === undefined || globalIndex === TODAY_INDEX || starred(globalIndex) || starred(before);
+  }
+
   /* --- Screens & routing --- a visitor's URL hash is the single source of truth for which screen shows:
      #            splash (tap to continue)
      #menu        main menu
@@ -111,7 +120,12 @@
     let m = /^#level-(\d+)$/.exec(h);
     if (m) {
       const i = Number(m[1]) - 1;
-      if (i >= 0 && i < PUZZLES.length) { showScreen("game"); loadPuzzle(i); return; }
+      if (i >= 0 && i < PUZZLES.length) {
+        if (isOpen(i)) { showScreen("game"); loadPuzzle(i); return; }
+        history.replaceState(null, "", "#section-" + worldOf(i).balls); // a locked level: show its map instead
+        showScreen("map"); renderLevelMap(worldOf(i).balls, "That level is still locked. Get a star on the level before it.");
+        return;
+      }
     }
     m = /^#restore=(.+)$/.exec(h);
     if (m) { const message = restore(m[1]); history.replaceState(null, "", "#menu"); showScreen("home"); renderHome(); $("progress-note").textContent = message; return; }
@@ -367,8 +381,9 @@
       $("result-best-note").hidden = false;
       $("result-best-note").textContent = `Your best stays ${best.damage}.`;
     }
-    const w = worldOf(SELECTED_INDEX);
-    $("result-next").hidden = w.localRank >= w.indices.length;
+    const w = worldOf(SELECTED_INDEX), next = w.indices[w.localRank];
+    $("result-next").hidden = next === undefined || !isOpen(next);
+    $("result-locked").hidden = next === undefined || isOpen(next);
   }
 
   /* The map shows one world's levels on a hand-placed zigzag trail, level 1 (the easiest) at the bottom and harder
@@ -376,12 +391,14 @@
      same layout idea as a mobile game's world map. Positions are computed, not hand-typed, so they stay correct
      if the puzzle count ever changes, and the map's own on-screen width is set to the exact pixel value its
      coordinates use, so the trail line and the level circles can never drift apart on a wider screen. */
-  function renderLevelMap(balls) {
+  function renderLevelMap(balls, message) {
     const mount = $("level-map");
     const world = worlds().find((w) => w.balls === balls);
     const indices = world.indices; // easiest first: position 0 is level 1, at the bottom of the climb
     const n = indices.length;
     $("map-title").textContent = `World ${balls}: ${WORLD_NAMES[balls] || balls + "-ball levels"}`;
+    $("map-message").textContent = message || "";
+    $("map-message").hidden = !message;
 
     const w = Math.max(260, Math.min(420, mount.parentElement.clientWidth || 340));
     const rowH = 84, pad = 40, h = n > 1 ? pad * 2 + (n - 1) * rowH : pad * 2 + 20;
@@ -401,12 +418,15 @@
     pos.forEach((p, localRank) => {
       const data = PUZZLES[p.globalIndex];
       const result = savedResult(data.id), stars = starsFor(result, data.best);
-      const classes = ["level-node"];
+      const open = isOpen(p.globalIndex), classes = ["level-node"];
+      if (!open) classes.push("locked");
       if (p.globalIndex === TODAY_INDEX) classes.push("today");
       if (result) classes.push("played");
       const starRow = `<span class="stars">${[0, 1, 2].map((s) => starIcon(s < stars)).join("")}</span>`;
       const badge = p.globalIndex === TODAY_INDEX ? '<span class="today-badge">TODAY</span>' : "";
-      nodes += `<button type="button" class="${classes.join(" ")}" style="left:${p.x}px;top:${p.y}px" data-index="${p.globalIndex}" aria-label="Level ${localRank + 1}${result ? ", played, " + stars + " of 3 stars" : ", not played yet"}">${starRow}${localRank + 1}${badge}</button>`;
+      const lock = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="4.5" y="10.5" width="15" height="11" rx="2.5" fill="currentColor"/></svg>';
+      const label = !open ? ", locked" : result ? ", played, " + stars + " of 3 stars" : ", not played yet";
+      nodes += `<button type="button" class="${classes.join(" ")}" style="left:${p.x}px;top:${p.y}px" data-index="${p.globalIndex}"${open ? "" : " disabled"} aria-label="Level ${localRank + 1}${label}">${open ? starRow + (localRank + 1) : lock}${badge}</button>`;
     });
 
     mount.innerHTML = svg + nodes;
