@@ -111,12 +111,12 @@
   }
 
   /* Adventure locks: in each world, level 1 is open and every later level opens once the level before it has at least one star.
-     A level you already have a star on stays open (new levels can slot in as the solver adds them), and today's level is always
-     open, because it is the daily puzzle. */
+     A level you already have a star on stays open. Today's level locks the same way on the map; the main menu's daily puzzle
+     button (#daily) is the one way to play it early. */
   const starred = (i) => starsFor(savedResult(PUZZLES[i].id), PUZZLES[i].best) >= 1;
   function isOpen(globalIndex) {
     const w = worldOf(globalIndex), before = w.indices[w.localRank - 2]; // localRank is 1-based
-    return before === undefined || globalIndex === TODAY_INDEX || starred(globalIndex) || starred(before);
+    return before === undefined || starred(globalIndex) || starred(before);
   }
 
   /* --- Screens & routing --- a visitor's URL hash is the single source of truth for which screen shows:
@@ -145,6 +145,7 @@
         return;
       }
     }
+    if (h === "#daily") { showScreen("game"); loadPuzzle(TODAY_INDEX); return; } // the daily puzzle: open to everyone
     m = /^#restore=(.+)$/.exec(h);
     if (m) { const message = restore(m[1]); history.replaceState(null, "", "#menu"); showScreen("home"); renderHome(); $("progress-note").textContent = message; return; }
     m = /^#section-(\d+)$/.exec(h);
@@ -210,12 +211,12 @@
   function wireNav() {
     $("splash-tap").addEventListener("click", () => { location.hash = "#menu"; });
     $("splash-tap").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); location.hash = "#menu"; } });
-    $("home-play-today").addEventListener("click", () => whenReady(() => { location.hash = "#level-" + (TODAY_INDEX + 1); }));
+    $("home-play-today").addEventListener("click", () => whenReady(() => { location.hash = "#daily"; }));
     $("home-choose").addEventListener("click", () => { location.hash = "#sections"; });
     $("home-progress").addEventListener("click", () => whenReady(shareProgress));
     $("sections-back").addEventListener("click", () => { location.hash = "#menu"; });
     $("map-back").addEventListener("click", () => { location.hash = "#sections"; });
-    $("game-back").addEventListener("click", () => whenReady(() => { location.hash = "#section-" + worldOf(SELECTED_INDEX).balls; }));
+    $("game-back").addEventListener("click", () => whenReady(() => { location.hash = location.hash === "#daily" ? "#menu" : "#section-" + worldOf(SELECTED_INDEX).balls; }));
     $("result-next").addEventListener("click", () => whenReady(goToNextLevel));
     $("result-replay").addEventListener("click", () => whenReady(() => { showScreen("game"); loadPuzzle(SELECTED_INDEX); }));
     $("result-map").addEventListener("click", () => whenReady(() => { location.hash = "#section-" + worldOf(SELECTED_INDEX).balls; }));
