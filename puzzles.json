@@ -417,8 +417,8 @@
    "damage": 3,
    "totalHealth": 3,
    "cleared": true,
-   "aimsTried": 781,
-   "clearingAims": 72
+   "aimsTried": 3905,
+   "clearingAims": 290
   },
   "source": "turn 10 of the project's board tree -- 72 of 781 possible aims clear it"
  },
