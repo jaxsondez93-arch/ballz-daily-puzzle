@@ -1,5 +1,8 @@
 # Changes
 
+## 2.2.0 (29 Nov 2026)
+- The desktop app now updates the game by itself
+
 ## 2.1.0 (29 Nov 2026)
 - The game board now shows the same land as your level on the map
 - Each land has its own target colours, and every ball has its own colour

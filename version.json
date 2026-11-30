@@ -1,6 +1,13 @@
 {
  "versions": [
   {
+   "version": "2.2.0",
+   "date": "29 Nov 2026",
+   "changes": [
+    "The desktop app now updates the game by itself"
+   ]
+  },
+  {
    "version": "2.1.0",
    "date": "29 Nov 2026",
    "changes": [
@@ -47,5 +54,22 @@
     "A level opens once you have a star on the one before it"
    ]
   }
+ ],
+ "files": [
+  "index.html",
+  "app.js",
+  "board.js",
+  "scenery.js",
+  "parallax.js",
+  "sw.js",
+  "manifest.webmanifest",
+  "puzzles.json",
+  "version.json",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "physics/box2d.js",
+  "physics/sim.js",
+  "physics/engine_constants.json"
  ]
 }
