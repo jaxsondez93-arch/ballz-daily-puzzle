@@ -56,17 +56,14 @@
     stage.style.width = "";
     const box = stage.getBoundingClientRect();
     if (!box.width) return; // the game screen is not showing
-    const room = window.innerHeight - (box.top + window.scrollY) - 10; // what is left below the header and status line
-    stage.style.width = Math.max(240, Math.min(box.width, Math.floor(room * 480 / 853))) + "px";
-    const scale = Math.min(1, stage.clientWidth / 480);
-    if ($("start-disguise").hidden) { game.style.transform = "scale(" + scale + ")"; return; }
-    // While the "Tap to begin" cover is up, the game is blown up behind it around its own Play button, so a real tap
-    // anywhere on the cover lands on that button (a scripted tap does not register, so it has to be the visitor's own).
-    const k = scale * PLAY_ZOOM;
-    game.style.transform = "translate(" + (stage.clientWidth / 2 - PLAY.x * k) + "px," + (stage.clientHeight / 2 - PLAY.y * k) + "px) scale(" + k + ")";
+    const seen = window.visualViewport ? window.visualViewport.height : window.innerHeight; // what a phone's toolbars leave
+    const below = $("screen-game").querySelector(".under").offsetHeight;
+    const room = seen - (box.top + window.scrollY) - below - 8;                              // between the status line and the numbers under the board
+    stage.style.width = Math.max(150, Math.min(box.width, Math.floor(room * 480 / 853))) + "px";
+    game.style.transform = "scale(" + Math.min(1, stage.clientWidth / 480) + ")";
   }
-  const PLAY = { x: 240, y: 527 }, PLAY_ZOOM = 16; // the Play button's centre in the 480x853 game; it is about 327x72
   window.addEventListener("resize", fitStage);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", fitStage);
 
   let PUZZLES = null, TODAY_INDEX = 0, SELECTED_INDEX = 0;
 
@@ -101,7 +98,10 @@
      #section-B   the level map for world B (B = balls per shot)
      #level-N     the game, for level N (1-based, global) -- shareable and survives a reload. */
   const SCREENS = ["splash", "home", "sections", "map", "game", "result"];
-  function showScreen(name) { SCREENS.forEach((s) => $("screen-" + s).classList.toggle("active", s === name)); window.scrollTo(0, 0); }
+  function showScreen(name) {
+    SCREENS.forEach((s) => $("screen-" + s).classList.toggle("active", s === name)); window.scrollTo(0, 0);
+    document.body.classList.toggle("playing", name === "game");       // no page scrolling while aiming
+  }
 
   function route() {
     if (!PUZZLES) { showScreen("splash"); return; } // still loading puzzles.json -- re-run once it resolves
@@ -111,6 +111,8 @@
       const i = Number(m[1]) - 1;
       if (i >= 0 && i < PUZZLES.length) { showScreen("game"); loadPuzzle(i); return; }
     }
+    m = /^#restore=(.+)$/.exec(h);
+    if (m) { const message = restore(m[1]); history.replaceState(null, "", "#menu"); showScreen("home"); renderHome(); $("progress-note").textContent = message; return; }
     m = /^#section-(\d+)$/.exec(h);
     if (m) {
       const balls = Number(m[1]);
@@ -119,6 +121,29 @@
     if (h === "#sections") { showScreen("sections"); renderSections(); return; }
     if (h === "#menu") { showScreen("home"); renderHome(); return; }
     showScreen("splash");
+  }
+
+  /* Progress lives in this browser. A progress link carries it to another phone or computer: opening it adds those
+     results there, keeping the better one for each level. Nothing is sent to any server. */
+  function progressLink() {
+    const mine = PUZZLES.map((p) => { const r = savedResult(p.id); return r && r.damage !== null ? [p.id, r.damage, r.gotPickup ? 1 : 0] : null; }).filter(Boolean);
+    return location.href.split("#")[0] + "#restore=" + encodeURIComponent(btoa(JSON.stringify(mine)));
+  }
+  function restore(text) {
+    let added = 0;
+    try {
+      for (const row of JSON.parse(atob(decodeURIComponent(text)))) {
+        const p = PUZZLES.find((q) => q.id === row[0]), damage = row[1];
+        if (!p || !Number.isInteger(damage) || damage < 0 || damage > p.best.totalHealth) continue;
+        saveIfBetter(p.id, { damage, gotPickup: row[2] === 1, at: new Date().toISOString() }); added++;
+      }
+    } catch (e) { return "That progress link is damaged."; }
+    return added ? `Progress added for ${added} level${added === 1 ? "" : "s"}.` : "That link holds no results for these levels.";
+  }
+  async function shareProgress() {
+    const link = progressLink(), note = $("progress-note");
+    try { await navigator.clipboard.writeText(link); note.textContent = "Link copied. Open it on your other device."; }
+    catch (e) { note.textContent = "Copy this link and open it on your other device:"; $("progress-text").hidden = false; $("progress-text").value = link; $("progress-text").select(); }
   }
 
   function renderHome() {
@@ -152,6 +177,7 @@
     $("splash-tap").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); location.hash = "#menu"; } });
     $("home-play-today").addEventListener("click", () => whenReady(() => { location.hash = "#level-" + (TODAY_INDEX + 1); }));
     $("home-choose").addEventListener("click", () => { location.hash = "#sections"; });
+    $("home-progress").addEventListener("click", () => whenReady(shareProgress));
     $("sections-back").addEventListener("click", () => { location.hash = "#menu"; });
     $("map-back").addEventListener("click", () => { location.hash = "#sections"; });
     $("game-back").addEventListener("click", () => whenReady(() => { location.hash = "#section-" + worldOf(SELECTED_INDEX).balls; }));
@@ -163,6 +189,7 @@
 
   async function main() {
     wireNav();
+    prepare(); // start the game in the background straight away
     route(); // shows the splash screen at once; screens that need PUZZLES show a loading note until it arrives
     try { PUZZLES = await (await fetch("puzzles.json")).json(); }
     catch (e) { say("Could not load the puzzle list (puzzles.json): " + e.message); return; }
@@ -177,41 +204,29 @@
     location.hash = "#sections"; // reached the top of this world
   }
 
-  // Nothing of the embedded game's own screens is ever actually seen uncovered. The opaque curtain covers two
-  // windows: the raw iframe reload (nothing useful to show yet), and the gap right after Play is pressed where
-  // the game draws its OWN default starting row -- and any of its own one-time tutorial hint -- before our
-  // puzzle is actually injected and settled. For the one window a visitor must genuinely interact with (the
-  // real Play button on the game's own title screen, which a script can't safely press for them -- a synthetic
-  // click there was already confirmed unreliable), the curtain hands off to a click-through disguise instead of
-  // simply lifting: the real tap still lands on the real button underneath, but what's seen is our own
-  // branding and instruction, never the embedded game's.
   function curtain(show) { $("board-curtain").hidden = !show; }
-  function disguise(show) { if ($("start-disguise").hidden === !show) return; $("start-disguise").hidden = !show; fitStage(); }
-  // This watcher's only job is the hand-off at the Start screen -- show the disguise there, and the moment
-  // layout leaves "Start" (the real tap happened), show the curtain and STOP. It must not keep running through
-  // the rest of "Game": that layout value covers both "just arrived, old default board still up" and "fully
-  // settled, waiting on your shot" indefinitely, and a watcher that re-asserts curtain(true) on every tick for
-  // as long as layout stays "Game" can never let the curtain come back down once the real shot-watching code
-  // (buildWhenReady resolving) tries to hide it -- which is exactly why loading could get stuck showing forever.
-  // Hiding it for real, once the board is actually ready, is loadPuzzle's own job after that await resolves.
-  function watchLayoutForCurtain(stopToken) {
-    const tick = () => {
-      if (stopToken.stopped) return;
-      let l; try { l = NNScene.layout(); } catch (e) { l = null; }
-      if (l === "Start") { curtain(false); disguise(true); say("Tap the board to begin."); setTimeout(tick, 150); return; }
-      if (l === "Game") { curtain(true); disguise(false); say("Setting up the level…"); return; } // done watching; loadPuzzle takes it from here
-      setTimeout(tick, 150);
-    };
-    tick();
+
+  /* The game gets itself ready in the background -- when the page opens, and again as soon as a shot has used it up -- so that picking a level only
+     has to place its blocks. The loading cover appears only if someone picks a level before the game is ready. A game nobody has shot in stays
+     ready for the next level. */
+  let ENGINE = null;
+  function prepare() {
+    if (ENGINE && !ENGINE.used) return ENGINE;
+    const game = $("game"), engine = { ready: null, done: false, used: false };
+    ENGINE = engine;
+    const loaded = new Promise((r) => game.addEventListener("load", r, { once: true })); // until this fires, the frame still holds the old game
+    game.src = "game/index.html"; // Construct 2 only starts clean on a fresh load of the frame
+    engine.ready = loaded.then(() => NNScene.getReady(() => ENGINE !== engine)).then(() => { engine.done = true; });
+    engine.ready.catch(() => { if (ENGINE === engine) ENGINE = null; });
+    return engine;
   }
 
-  // Loading a level starts an async chain (iframe reload -> wait for Play -> inject -> watch for the shot) that
-  // takes real time, and nothing before this stopped it from still running if the visitor picked a different
-  // level in the meantime -- two overlapping watchers against the same iframe, one of them holding a stale
-  // puzzle's "before" snapshot and totals, is exactly how a shot on level B gets reported against level A's
-  // numbers. ACTIVE is the one token that is ever live; everything spawned by an older loadPuzzle() call checks
-  // it and quietly stops instead of touching the screen.
+  // Picking a level starts an async chain (wait for the game if need be -> place the blocks -> watch for the shot), and a visitor can pick another
+  // level before it finishes -- two overlapping watchers against the same frame, one holding a stale level's "before" board and totals, is how a
+  // shot on level B gets reported against level A's numbers. ACTIVE is the one token that is ever live; everything started by an older
+  // loadPuzzle() call checks it and quietly stops instead of touching the screen.
   let ACTIVE = null;
+  const HOW = "Drag to aim, let go to shoot. One shot.";
   async function loadPuzzle(index) {
     const mine = { stopped: false };
     if (ACTIVE) ACTIVE.stopped = true;
@@ -221,10 +236,10 @@
     const data = PUZZLES[index];
     const w = worldOf(index);
     const game = $("game");
-    curtain(true); disguise(false);
-    const reloaded = new Promise((r) => game.addEventListener("load", r, { once: true })); // until this fires, the iframe still holds the previous level's game
-    game.src = game.src; // Construct 2 only resets to its own Start/Play screen on a fresh load of the iframe itself
-    $("stage").style.pointerEvents = "auto"; // a fresh attempt gets to tap again; watchForShot freezes this the instant that tap's ball appears
+    const engine = prepare();
+    curtain(!engine.done);                                   // already ready: no loading screen at all
+    game.style.visibility = "hidden";                         // for the one frame it takes to swap the blocks in
+    $("stage").style.pointerEvents = "none";                  // no taps until the board on screen is this level's
     fitStage();
 
     document.title = `Outshoot — level ${w.localRank} of ${w.indices.length}`;
@@ -242,17 +257,18 @@
     try {
       const v = NNScene.validate(data.scene);                 // puzzles.json's blocks are plain [x, y, hp]; validate() assigns the ids build() needs
       if (v.errors) throw new Error(v.errors.join(" "));
-      say("Loading…");
-      await reloaded;
-      if (mine.stopped) return;
-      watchLayoutForCurtain(mine);
-      await NNScene.buildWhenReady(v.scene, () => {}, () => mine.stopped); // the "tap to begin" instruction lives on the board itself (the disguise overlay), not repeated down here
+      say(engine.done ? HOW : "Setting up the level…");
+      await engine.ready;
       if (mine.stopped) return; // a newer loadPuzzle() call already took over while this one was waiting
+      await NNScene.place(v.scene, () => mine.stopped);
+      if (mine.stopped) return;
+      game.style.visibility = "";
       curtain(false); // the board is actually ours now -- this is the one place that's allowed to say so
-      say("Tap anywhere to aim. One shot.");
-      watchForShot(data, mine);
+      $("stage").style.pointerEvents = "auto";
+      say(HOW);
+      watchForShot(data, mine, engine);
     } catch (e) {
-      if (!mine.stopped) { curtain(false); say("Could not set up the board: " + e.message); }
+      if (!mine.stopped) { game.style.visibility = ""; curtain(false); ENGINE = null; say("Could not set up the board: " + e.message); }
     }
   }
 
@@ -268,45 +284,46 @@
   // but a level only ever has zero or one on the board, so a simple before/after count tells us it was collected.
   function pickupCount() { return document.getElementById("game").contentWindow.cr_getC2Runtime().types_by_index[22].instances.length; }
 
-  function watchForShot(data, stopToken) {
+  function watchForShot(data, stopToken, engine) {
     let seen = false;
     const before = blocksByUid();
     const pickupsBefore = (() => { try { return pickupCount(); } catch (e) { return 0; } })();
+    let last = before, lastPickups = pickupsBefore, still = 0;
+    const score = () => { let d = 0; for (const [uid, hp0] of before) d += hp0 - (last.has(uid) ? last.get(uid) : 0); return d; };
     const poll = setInterval(() => {
       if (stopToken.stopped) { clearInterval(poll); return; } // a newer level took over; this watcher's board and totals are stale
-      let settled, n9, ballStart, totalBall;
+      let layout, settled, n9, ballStart, totalBall;
       try {
         const r = document.getElementById("game").contentWindow.cr_getC2Runtime();
+        layout = r.running_layout.name;
         n9 = r.types_by_index[9].instances.length;
         settled = NNScene.isSettled();
         const g = {}; for (const v of r.all_global_vars) g[v.name] = v.data;
         ballStart = g.ballStart; totalBall = g.TotalBall;
+        if (layout === "Game") { last = blocksByUid(); lastPickups = pickupCount(); }
       } catch (e) { return; }
       // The game itself never stops taking taps -- watching for a result is not the same as blocking a second
       // one. The instant the first ball appears (the official shot has actually launched), the stage is frozen
       // to real input so a second tap mid-flight, or in the gap before settling is confirmed, can't start another
       // turn underneath the result this page is about to show. loadPuzzle() unfreezes it for the next attempt.
-      if (n9 > 0 && !seen) { seen = true; $("stage").style.pointerEvents = "none"; say("Shot in progress…"); }
-      // NNScene.isSettled() alone looks at the physics only, which is fine at the sped-up speed every other page
-      // on this project uses it at, but at native speed (no bot, no speed-up: a real visitor's own shot) the
-      // real ~0.3s gap between each of several balls launching is long enough for a poll to land in that gap and
-      // look done after only the first ball. Rather than guess that away with a fixed wait, ballStart itself only
-      // reaches TotalBall once every ball for the turn has actually launched (confirmed by direct inspection of
-      // the running game) -- an exact signal, so the result shows the instant the real last ball lands, no sooner
-      // and with no extra delay either.
-      if (seen && settled && n9 === 0 && ballStart >= totalBall) {
+      if (n9 > 0 && !seen) { seen = true; engine.used = true; $("stage").style.pointerEvents = "none"; say("Shot in progress…"); }
+      if (!seen) return;
+      // Damage only ever goes up during a shot, so what has been done so far is already earned: keep it now, in
+      // case the visitor leaves, locks their phone or closes the page before the last ball lands.
+      if (score() > 0) saveIfBetter(data.id, { damage: score(), gotPickup: pickupsBefore > lastPickups, at: new Date().toISOString() });
+      // NNScene.isSettled() looks at the physics only, and at native speed the ~0.3s gap between balls is long enough
+      // to look done after the first one; ballStart reaches TotalBall only once every ball has launched. If the game
+      // left its game screen, or no ball has been in play for 4 seconds, the shot is over whatever the flags say.
+      still = n9 === 0 ? still + 1 : 0;
+      if ((settled && n9 === 0 && ballStart >= totalBall) || layout !== "Game" || still >= 40) {
         clearInterval(poll);
-        let damage = null, gotPickup = false;
-        try {
-          const after = blocksByUid(); damage = 0;
-          for (const [uid, hp0] of before) damage += hp0 - (after.has(uid) ? after.get(uid) : 0);
-          gotPickup = pickupsBefore > pickupCount();
-        } catch (e) { /* game may have moved to another screen (a block reached the line) */ }
-        const result = { damage, gotPickup, at: new Date().toISOString() };
+        const result = { damage: score(), gotPickup: pickupsBefore > lastPickups, at: new Date().toISOString() };
         const kept = saveIfBetter(data.id, result);
-        if (!stopToken.stopped) showResultScreen(result, kept, data);
+        if (stopToken.stopped) return;
+        if ($("screen-game").classList.contains("active")) showResultScreen(result, kept, data); // not if the visitor has gone to another screen meanwhile
+        prepare(); // get the next game ready while the score is being read
       }
-    }, 400);
+    }, 100);
   }
 
   const STAR_PATH = "M12 2l2.9 6.26 6.9.6-5.2 4.6 1.6 6.78L12 16.9l-6.2 3.34 1.6-6.78-5.2-4.6 6.9-.6z";

@@ -97,20 +97,35 @@ p.note { color:var(--ink-soft); font-size:.92rem; }
 .board-curtain[hidden] { display:none; }
 .board-curtain .spinner { width:40px; height:40px; border-radius:50%; border:5px solid rgba(255,255,255,.35); border-top-color:#fff; animation:spin 0.8s linear infinite; }
 @keyframes spin { to { transform:rotate(360deg); } }
-/* Purely decorative and click-through (pointer-events:none): the real Play button a visitor must actually
-   press lives in the game underneath, at native pixel (240,526) -- a synthetic click there doesn't register
-   (confirmed), so this never intercepts the tap, it only replaces what's SEEN while that tap happens, with our
-   own branding and instruction instead of the embedded game's own title screen. */
-.start-disguise { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
-  padding-bottom:18%; gap:.6rem; pointer-events:none; background:linear-gradient(var(--sky-top), var(--sky-mid) 70%); }
-.start-disguise[hidden] { display:none; }
-.start-disguise .logo-mark { width:72px; height:72px; filter:drop-shadow(0 0 22px rgba(255,255,255,.55)) drop-shadow(0 6px 0 rgba(0,0,0,.18)); }
-.start-disguise p { color:#fff; font:700 1.05rem var(--font-body); background:rgba(0,0,0,.25); padding:.5rem 1.1rem; border-radius:999px; animation:pulse 1.4s ease-in-out infinite; margin:0; }
 /* In the flow above the board: pinned to the bottom of the window it covered the board and swallowed the taps. */
 #status { margin:.5rem 0; padding:.45rem .9rem; background:var(--ink); color:#fff6e6; border:2px solid var(--gold); border-radius:999px; text-align:center; font:600 .9rem var(--font-body); }
 #screen-game > .wrap { padding-top:.6rem; }
 #screen-game .stage { margin:0 auto 1rem; }
 #selected-note:empty { display:none; }
+/* Playing: everything fits one screen and nothing scrolls, so dragging on the board aims the shot. */
+body.playing { position:fixed; inset:0; width:100%; overflow:hidden; overscroll-behavior:none; }
+body.playing #screen-game > .wrap { padding:.35rem .6rem 0; }
+#screen-game .screen-header { margin:0; gap:.5rem; }
+#screen-game .screen-header .btn { padding:.3rem .7rem; font-size:.85rem; width:auto; margin:0; }
+#screen-game .screen-header h1 { font-size:1.05rem; }
+#screen-game #status { margin:.3rem 0; padding:.2rem .7rem; font-size:.8rem; border-width:1px; }
+#screen-game .stage { margin:0 auto .35rem; border-width:3px; touch-action:none; }
+#screen-game .stage iframe { touch-action:none; }
+.under #selected-note { margin:0 0 .2rem; padding:0; background:none; color:#fff; font-size:.75rem; text-align:center; }
+.under .stats { margin:0 0 .15rem; padding:.3rem .6rem; gap:.2rem .9rem; justify-content:space-between; }
+.under .stats div span { font-size:.6rem; }
+.under .stats div strong { font-size:1rem; }
+.under .stats .note { font-size:.75rem; }
+.under > .note { margin:0; font-size:.62rem; text-align:center; }
+#progress-note { color:#0d3a52; font:600 .85rem var(--font-body); margin:.5rem 0 0; text-align:center; }
+#progress-text { width:100%; margin-top:.4rem; font-size:.75rem; }
+@media (max-height:620px) {                /* small phones: give the board the room */
+  .under #selected-note, .under > .note { display:none; }
+  .under .stats { flex-wrap:nowrap; gap:.5rem; padding:.2rem .5rem; }
+  .under .stats div span { font-size:.55rem; letter-spacing:0; }
+  .under .stats div strong { font-size:.85rem; }
+  .under .stats .note { font-size:.65rem; }
+}
 #missing, #played { display:none; }
 #missing:not([hidden]), #played:not([hidden]) { display:block; }
 
@@ -184,6 +199,9 @@ p.note { color:var(--ink-soft); font-size:.92rem; }
     <div class="home-actions">
       <button type="button" class="btn accent" id="home-play-today">Play today's level</button>
       <button type="button" class="btn ghost" id="home-choose">Choose a level</button>
+    <button type="button" class="btn ghost" id="home-progress">Move my progress to another device</button>
+    <p id="progress-note" role="status"></p>
+    <input id="progress-text" type="text" readonly hidden aria-label="Progress link">
     </div>
   </div>
 </div>
@@ -210,17 +228,18 @@ p.note { color:var(--ink-soft); font-size:.92rem; }
         <section id="missing" class="card" hidden><h2>The game files are missing from this build</h2><p>This page needs the game copied in alongside it; see the project's <a href="https://github.com/jaxsondez93-arch/nn-dashboard/blob/main/docs/PLAY.md">setup notes</a>.</p></section>
     <div id="status" role="status" aria-live="polite">Loading&hellip;</div>
     <div class="stage" id="stage">
-      <iframe id="game" src="game/index.html" title="Outshoot" allow="autoplay"></iframe>
+      <iframe id="game" title="Outshoot" allow="autoplay"></iframe>
       <div class="board-curtain" id="board-curtain"><div class="spinner"></div><p>Setting up the level&hellip;</p></div>
-      <div class="start-disguise" id="start-disguise" hidden><svg class="logo-mark" viewBox="0 0 512 512" aria-hidden="true"><circle cx="256" cy="256" r="246" fill="#fff6e6" stroke="#7a4518" stroke-width="14"/><circle cx="326" cy="326" r="56" fill="#ff6b4a" stroke="#b73f26" stroke-width="8"/><circle cx="300" cy="300" r="18" fill="#fff" opacity=".75"/></svg><p>Tap to begin</p></div>
     </div>
+    <div class="under">
     <p id="selected-note"></p>
     <div class="card stats">
-      <div><span>Best damage found</span><strong id="best-damage">—</strong> <span class="note">of <span id="best-total">—</span></span></div>
-      <div><span>Of 781 possible aims, these many clear it</span><strong id="aims-tried">—</strong></div>
-      <div><span>Your best on this level</span><strong id="your-best">—</strong></div>
+      <div><span>Best found</span><strong id="best-damage">—</strong> <span class="note">of <span id="best-total">—</span></span></div>
+      <div><span>Aims that clear it</span><strong id="aims-tried">—</strong></div>
+      <div><span>Your best</span><strong id="your-best">—</strong></div>
     </div>
     <p class="note">Game: Falling Ballz (Construct 2), not ours. Scores stay on this device.</p>
+    </div>
       </div>
 </div>
 
@@ -239,5 +258,5 @@ p.note { color:var(--ink-soft); font-size:.92rem; }
   </div>
 </div>
 
-<script src="scene.js?v=6"></script><script src="parallax.js?v=6"></script><script src="app.js?v=6"></script>
+<script src="scene.js?v=8"></script><script src="parallax.js?v=8"></script><script src="app.js?v=8"></script>
 </body></html>

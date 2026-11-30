@@ -296,45 +296,46 @@
   }
   Object.assign(api, { isSettled, capture, fire });
   api.layout = layout;
-  /* For a page where a real visitor presses Play themselves (no bot, no synthetic tap for that): wait for them to reach the
-     Game screen, then place the scene -- the same inject() build() uses, without build()'s own synthetic press-Play step,
-     which a title screen does not reliably accept from a dispatchEvent() (confirmed: a genuine click works, a synthetic
-     pointerdown/up pair to the same spot does not, when the game is not running under clock.js's own frame control). */
-  function buildWhenReady(scene, onWaiting, isStale) {
+  /* For the play page. Getting the game ready and putting a level into it are separate, so the slow part can happen before anyone picks a level.
+     getReady: take a freshly loaded game to its game screen -- the same change of screen its Play button makes, with identical game variables
+     afterwards (checked) -- and wait until its own opening board has stopped changing. */
+  function getReady(isStale) {
     return new Promise((resolve, reject) => {
-      const t0 = Date.now();
+      const t0 = Date.now(); let startSeen = 0, last = "", since = 0;
       const tick = () => {
-        if (isStale && isStale()) { resolve(); return; }                      // a newer level took over: leave its game alone (the caller checks this too)
-        if (layout() === "Game") { settleThenInject(); return; }
-        if (Date.now() - t0 > 120000) { reject(new Error("still waiting for the game screen after 2 minutes")); return; }
-        if (onWaiting) onWaiting();
-        setTimeout(tick, 200);
-      };
-      // Reaching the Game layout and the game having finished generating its OWN default starting row are not
-      // the same moment -- that generation runs a little after the layout itself switches, same as enterGame()
-      // already has to wait out for the bot's own path. Injecting right on the layout change (the previous bug
-      // here) wins the race for exactly one frame and then the game's own default board overwrites it.
-      let last = "", since = Date.now();
-      const settleThenInject = () => {
         if (isStale && isStale()) { resolve(); return; }
-        const now = JSON.stringify(readBoard().blocks);
-        if (now !== last) { last = now; since = Date.now(); }
-        if (Date.now() - since >= 1500) {
-          try { const old = new Set(blockIds()); inject(scene); resolveWhenSwapped(old, Date.now()); } catch (e) { reject(e); }
-          return;
-        }
-        setTimeout(settleThenInject, 150);
-      };
-      // "Ready" has to mean the puzzle's own blocks are the ones in the game: the caller records them as the board the shot is scored against.
-      const resolveWhenSwapped = (old, t1) => {
-        try { if (swappedIn(old) && blockIds().length === scene.blocks.length) { resolve(); return; } } catch (e) { reject(e); return; }
-        if (Date.now() - t1 > 10000) { reject(new Error("the game never switched to the puzzle's blocks")); return; }
-        setTimeout(() => resolveWhenSwapped(old, t1), 50);
+        if (Date.now() - t0 > 120000) { reject(new Error("the game did not start within 2 minutes")); return; }
+        try {
+          const l = layout();
+          if (l === "Start") { startSeen = startSeen || Date.now(); const r = runtime(); if (Date.now() - startSeen > 400 && !r.changelayout) r.changelayout = r.layouts.Game; }
+          else if (l === "Game") {
+            // the game makes its own opening row a little after the screen changes: placing blocks before that would be overwritten
+            const now = JSON.stringify(readBoard().blocks);
+            if (now !== last) { last = now; since = Date.now(); }
+            else if (Date.now() - since >= 1500) { resolve(); return; }
+          }
+        } catch (e) { /* the game is still loading */ }
+        setTimeout(tick, 100);
       };
       tick();
     });
   }
-  api.buildWhenReady = buildWhenReady;
+  /* place: put a level into a game that is ready. Resolves once the level's own blocks are the ones in the game (the next tick):
+     the caller records them as the board the shot is scored against. */
+  function place(scene, isStale) {
+    return new Promise((resolve, reject) => {
+      if (isStale && isStale()) { resolve(); return; }
+      let old; try { old = new Set(blockIds()); inject(scene); } catch (e) { reject(e); return; }
+      const t0 = Date.now();
+      const check = () => {
+        try { if (swappedIn(old) && blockIds().length === scene.blocks.length) { resolve(); return; } } catch (e) { reject(e); return; }
+        if (Date.now() - t0 > 10000) { reject(new Error("the game never switched to the puzzle's blocks")); return; }
+        setTimeout(check, 16);
+      };
+      check();
+    });
+  }
+  Object.assign(api, { getReady, place });
 
   /* ---------- the status bar (shared by the puzzle panel and the editor page) ---------- */
   const status = $("scene-status"), bar = $("scene-bar") || status;
