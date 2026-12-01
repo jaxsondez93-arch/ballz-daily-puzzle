@@ -34911,6 +34911,286 @@
   "order": 791
  },
  {
+  "id": "tree-317bf149d00c5e31",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     570,
+     780,
+     1
+    ],
+    [
+     628,
+     466,
+     1
+    ],
+    [
+     131.2,
+     1084,
+     1
+    ],
+    [
+     348.1,
+     1084,
+     1
+    ],
+    [
+     620.5,
+     1084,
+     1
+    ],
+    [
+     189.2,
+     1210,
+     2
+    ],
+    [
+     375.3,
+     1210,
+     2
+    ],
+    [
+     555.7,
+     1210,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 3,
+  "treeBoard": 1271,
+  "best": {
+   "damage": 11,
+   "totalHealth": 11,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 3
+  },
+  "order": 792
+ },
+ {
+  "id": "tree-529189b2f18d9dbc",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     628,
+     466,
+     1
+    ],
+    [
+     620.5,
+     1084,
+     1
+    ],
+    [
+     210.9,
+     1200,
+     2
+    ],
+    [
+     442,
+     1200,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 3,
+  "treeBoard": 1272,
+  "best": {
+   "damage": 6,
+   "totalHealth": 6,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 20
+  },
+  "order": 793
+ },
+ {
+  "id": "tree-906cec695e428877",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     570,
+     780,
+     1
+    ],
+    [
+     628,
+     466,
+     1
+    ],
+    [
+     131.2,
+     1084,
+     1
+    ],
+    [
+     620.5,
+     1084,
+     1
+    ],
+    [
+     160.4,
+     1200,
+     2
+    ],
+    [
+     561.5,
+     1200,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 3,
+  "treeBoard": 1275,
+  "best": {
+   "damage": 8,
+   "totalHealth": 8,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 1
+  },
+  "order": 794
+ },
+ {
+  "id": "tree-a06571dc67b5cae2",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     570,
+     780,
+     1
+    ],
+    [
+     628,
+     466,
+     1
+    ],
+    [
+     177.7,
+     1210,
+     2
+    ],
+    [
+     398.9,
+     1210,
+     2
+    ],
+    [
+     573.7,
+     1210,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 3,
+  "treeBoard": 1278,
+  "best": {
+   "damage": 8,
+   "totalHealth": 8,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 1
+  },
+  "order": 795
+ },
+ {
+  "id": "tree-079343ebd1cf06fd",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     628,
+     466,
+     1
+    ],
+    [
+     131.2,
+     1084,
+     1
+    ],
+    [
+     620.5,
+     1084,
+     1
+    ],
+    [
+     160,
+     1200,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 3,
+  "treeBoard": 1279,
+  "best": {
+   "damage": 5,
+   "totalHealth": 5,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 32
+  },
+  "order": 796
+ },
+ {
+  "id": "tree-d1aeaba322789b37",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     131.2,
+     1084,
+     1
+    ],
+    [
+     348.1,
+     1084,
+     1
+    ],
+    [
+     620.5,
+     1084,
+     1
+    ],
+    [
+     144,
+     1200,
+     2
+    ],
+    [
+     426.2,
+     1200,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 3,
+  "treeBoard": 1280,
+  "best": {
+   "damage": 7,
+   "totalHealth": 7,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 25
+  },
+  "order": 797
+ },
+ {
   "id": "tree-4323f32cfc3fb0c6",
   "scene": {
    "balls": 1,
