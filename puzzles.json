@@ -17011,6 +17011,176 @@
   "order": 378
  },
  {
+  "id": "tree-88b5118a0641eec4",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     83,
+     711,
+     1
+    ],
+    [
+     627,
+     336,
+     1
+    ],
+    [
+     162.5,
+     1074,
+     1
+    ],
+    [
+     295.3,
+     1200,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 3,
+  "treeBoard": 578,
+  "best": {
+   "damage": 5,
+   "totalHealth": 5,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 2
+  },
+  "order": 379
+ },
+ {
+  "id": "tree-bb180b48a01c3b62",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     83,
+     711,
+     1
+    ],
+    [
+     409.6,
+     1074,
+     1
+    ],
+    [
+     79.2,
+     1210,
+     2
+    ],
+    [
+     392.9,
+     1210,
+     2
+    ],
+    [
+     557.9,
+     1210,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 3,
+  "treeBoard": 579,
+  "best": {
+   "damage": 8,
+   "totalHealth": 8,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 4
+  },
+  "order": 380
+ },
+ {
+  "id": "tree-5beefd626ee8d58e",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     236,
+     501,
+     1
+    ],
+    [
+     502,
+     540,
+     1
+    ],
+    [
+     627,
+     336,
+     1
+    ],
+    [
+     330,
+     1200,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 3,
+  "treeBoard": 580,
+  "best": {
+   "damage": 5,
+   "totalHealth": 5,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 13
+  },
+  "order": 381
+ },
+ {
+  "id": "tree-f4d4bef84a837e86",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     570,
+     780,
+     1
+    ],
+    [
+     236,
+     501,
+     1
+    ],
+    [
+     502,
+     540,
+     1
+    ],
+    [
+     627,
+     336,
+     1
+    ],
+    [
+     359.7,
+     1200,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 3,
+  "treeBoard": 581,
+  "best": {
+   "damage": 6,
+   "totalHealth": 6,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 2
+  },
+  "order": 382
+ },
+ {
   "id": "tree-4323f32cfc3fb0c6",
   "scene": {
    "balls": 1,
