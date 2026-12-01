@@ -40601,6 +40601,321 @@
   "order": 924
  },
  {
+  "id": "tree-784c7e68ad90729a",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     502,
+     540,
+     1
+    ],
+    [
+     365.8,
+     1074,
+     1
+    ],
+    [
+     599.6,
+     1200,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 3,
+  "treeBoard": 1456,
+  "best": {
+   "damage": 4,
+   "totalHealth": 4,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 100
+  },
+  "order": 925
+ },
+ {
+  "id": "tree-ee9d7615ffeb2455",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     139.6,
+     1074,
+     1
+    ],
+    [
+     365.8,
+     1074,
+     1
+    ],
+    [
+     191.1,
+     1200,
+     2
+    ],
+    [
+     447.1,
+     1200,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 3,
+  "treeBoard": 1459,
+  "best": {
+   "damage": 6,
+   "totalHealth": 6,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 13
+  },
+  "order": 926
+ },
+ {
+  "id": "tree-a84c91e662831c42",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     236,
+     501,
+     1
+    ],
+    [
+     502,
+     540,
+     1
+    ],
+    [
+     187.6,
+     1200,
+     2
+    ],
+    [
+     503.7,
+     1200,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 3,
+  "treeBoard": 1460,
+  "best": {
+   "damage": 6,
+   "totalHealth": 6,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 10
+  },
+  "order": 927
+ },
+ {
+  "id": "tree-47e7d679284de7ff",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     83,
+     711,
+     1
+    ],
+    [
+     365.8,
+     1074,
+     1
+    ],
+    [
+     544.1,
+     1200,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 3,
+  "treeBoard": 1461,
+  "best": {
+   "damage": 4,
+   "totalHealth": 4,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 132
+  },
+  "order": 928
+ },
+ {
+  "id": "tree-484b80a4ecb60de4",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     83,
+     711,
+     1
+    ],
+    [
+     236,
+     501,
+     1
+    ],
+    [
+     502,
+     540,
+     1
+    ],
+    [
+     139.6,
+     1074,
+     1
+    ],
+    [
+     171.3,
+     1200,
+     2
+    ],
+    [
+     552.4,
+     1200,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 3,
+  "treeBoard": 1462,
+  "best": {
+   "damage": 8,
+   "totalHealth": 8,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 1
+  },
+  "order": 929
+ },
+ {
+  "id": "tree-532f67010835e9fb",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     83,
+     711,
+     1
+    ],
+    [
+     139.6,
+     1074,
+     1
+    ],
+    [
+     365.8,
+     1074,
+     1
+    ],
+    [
+     370.6,
+     1200,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 3,
+  "treeBoard": 1463,
+  "best": {
+   "damage": 5,
+   "totalHealth": 5,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 1
+  },
+  "order": 930
+ },
+ {
+  "id": "tree-1629a409378b25c5",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     83,
+     711,
+     1
+    ],
+    [
+     139.6,
+     1074,
+     1
+    ],
+    [
+     137.4,
+     1210,
+     2
+    ],
+    [
+     368.1,
+     1210,
+     2
+    ],
+    [
+     567.3,
+     1210,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 3,
+  "treeBoard": 1465,
+  "best": {
+   "damage": 8,
+   "totalHealth": 8,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 12
+  },
+  "order": 931
+ },
+ {
+  "id": "tree-9090bfef7d401c2f",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     139.6,
+     1074,
+     1
+    ],
+    [
+     373.5,
+     1200,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 3,
+  "treeBoard": 1466,
+  "best": {
+   "damage": 3,
+   "totalHealth": 3,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 64
+  },
+  "order": 932
+ },
+ {
   "id": "tree-4323f32cfc3fb0c6",
   "scene": {
    "balls": 1,
