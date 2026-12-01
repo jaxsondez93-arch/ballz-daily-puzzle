@@ -19791,6 +19791,171 @@
   "order": 438
  },
  {
+  "id": "tree-a5efe2b4ecf41e3a",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     570,
+     780,
+     1
+    ],
+    [
+     627,
+     336,
+     1
+    ],
+    [
+     159.1,
+     1084,
+     1
+    ],
+    [
+     531.9,
+     1084,
+     1
+    ],
+    [
+     163.7,
+     1210,
+     2
+    ],
+    [
+     348,
+     1210,
+     2
+    ],
+    [
+     636.3,
+     1210,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 3,
+  "treeBoard": 716,
+  "best": {
+   "damage": 10,
+   "totalHealth": 10,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 1
+  },
+  "order": 439
+ },
+ {
+  "id": "tree-abb9f27706941a09",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     570,
+     780,
+     1
+    ],
+    [
+     627,
+     336,
+     1
+    ],
+    [
+     531.9,
+     1084,
+     1
+    ],
+    [
+     124.1,
+     1200,
+     2
+    ],
+    [
+     575.4,
+     1200,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 3,
+  "treeBoard": 719,
+  "best": {
+   "damage": 7,
+   "totalHealth": 7,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 4
+  },
+  "order": 440
+ },
+ {
+  "id": "tree-8b7347027c166baa",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     570,
+     780,
+     1
+    ],
+    [
+     627,
+     336,
+     1
+    ],
+    [
+     628,
+     466,
+     1
+    ],
+    [
+     159.1,
+     1084,
+     1
+    ],
+    [
+     346.5,
+     1084,
+     1
+    ],
+    [
+     531.9,
+     1084,
+     1
+    ],
+    [
+     163.6,
+     1210,
+     2
+    ],
+    [
+     397.6,
+     1210,
+     2
+    ],
+    [
+     553.7,
+     1210,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 3,
+  "treeBoard": 720,
+  "best": {
+   "damage": 12,
+   "totalHealth": 12,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 1
+  },
+  "order": 441
+ },
+ {
   "id": "tree-4323f32cfc3fb0c6",
   "scene": {
    "balls": 1,
