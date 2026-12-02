@@ -314,14 +314,15 @@
     [[.5, 0], [.85, 44], [.96, 128], [.64, 160], [.34, 128], [.04, 160], [.14, 244], [.45, 262], [.74, 296], [.5, 372]]   // bends
   ];
   /* Places `count` levels on a trail `width` pixels wide. Returns positions from the top of the map and each land's span. */
+  var STRETCH = 2.4;   // how many times taller each land is than the first design (screen layout only: no physics, no saved numbers)
   function layout(count, width) {
-    var edge = 34, gap = 96, up = 0, points = [], spans = [];
+    var edge = 34, gap = 96 * STRETCH, up = 0, points = [], spans = [];
     for (var land = 0; land * PER_LAND < count; land++) {
       var shape = SHAPES[land % SHAPES.length], mirror = Math.floor(land / SHAPES.length) % 2 === 1, here = Math.min(PER_LAND, count - land * PER_LAND), high = 0;
       for (var k = 0; k < here; k++) {
         var across01 = mirror ? 1 - shape[k][0] : shape[k][0];
-        points.push({ x: edge + across01 * (width - edge * 2), up: up + shape[k][1] });
-        high = Math.max(high, shape[k][1]);
+        points.push({ x: edge + across01 * (width - edge * 2), up: up + shape[k][1] * STRETCH });
+        high = Math.max(high, shape[k][1] * STRETCH);
       }
       spans.push({ from: up - gap / 2, to: up + high + gap / 2, firstLeft: (mirror ? 1 - shape[0][0] : shape[0][0]) < 0.5 });
       up += high + gap;

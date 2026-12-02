@@ -1,5 +1,8 @@
 # Changes
 
+## 2.4.0 (1 Dec 2026)
+- Each land on the map is now more than twice as tall, so the scenery stretches much higher
+
 ## 2.3.0 (29 Nov 2026)
 - New Outshoot icon
 
