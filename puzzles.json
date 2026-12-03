@@ -87621,6 +87621,176 @@
   "order": 1889
  },
  {
+  "id": "tree-646970a94072389b",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     236,
+     375,
+     1
+    ],
+    [
+     502,
+     414,
+     1
+    ],
+    [
+     627,
+     210,
+     1
+    ],
+    [
+     132.8,
+     958,
+     1
+    ],
+    [
+     393.8,
+     1074,
+     1
+    ],
+    [
+     86.3,
+     1210,
+     2
+    ],
+    [
+     350.4,
+     1210,
+     2
+    ],
+    [
+     567.6,
+     1210,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 4,
+  "treeBoard": 3516,
+  "best": {
+   "damage": 11,
+   "totalHealth": 11,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 1
+  },
+  "order": 1890
+ },
+ {
+  "id": "tree-08b7a1fe79ab51ba",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     236,
+     375,
+     1
+    ],
+    [
+     502,
+     414,
+     1
+    ],
+    [
+     627,
+     210,
+     1
+    ],
+    [
+     140.3,
+     1210,
+     2
+    ],
+    [
+     388.8,
+     1210,
+     2
+    ],
+    [
+     551.3,
+     1210,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 4,
+  "treeBoard": 3518,
+  "best": {
+   "damage": 9,
+   "totalHealth": 9,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 1
+  },
+  "order": 1891
+ },
+ {
+  "id": "tree-8f84efeb668e4405",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     570,
+     654,
+     1
+    ],
+    [
+     236,
+     375,
+     1
+    ],
+    [
+     502,
+     414,
+     1
+    ],
+    [
+     627,
+     210,
+     1
+    ],
+    [
+     132.8,
+     958,
+     1
+    ],
+    [
+     393.8,
+     1074,
+     1
+    ],
+    [
+     180.2,
+     1200,
+     2
+    ],
+    [
+     579.9,
+     1200,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 4,
+  "treeBoard": 3521,
+  "best": {
+   "damage": 10,
+   "totalHealth": 10,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 1
+  },
+  "order": 1892
+ },
+ {
   "id": "tree-4323f32cfc3fb0c6",
   "scene": {
    "balls": 1,
