@@ -102291,6 +102291,176 @@
   "order": 2197
  },
  {
+  "id": "tree-314f07f3737dc39d",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     627,
+     210,
+     1
+    ],
+    [
+     536.3,
+     958,
+     1
+    ],
+    [
+     72.8,
+     1084,
+     1
+    ],
+    [
+     370.9,
+     1084,
+     2
+    ],
+    [
+     519.5,
+     1084,
+     2
+    ],
+    [
+     117.2,
+     1210,
+     2
+    ],
+    [
+     370.1,
+     1210,
+     2
+    ],
+    [
+     607.1,
+     1210,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 4,
+  "treeBoard": 4219,
+  "best": {
+   "damage": 13,
+   "totalHealth": 13,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 1
+  },
+  "order": 2198
+ },
+ {
+  "id": "tree-1acce4a4207e9d98",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     627,
+     210,
+     1
+    ],
+    [
+     536.3,
+     958,
+     1
+    ],
+    [
+     72.8,
+     1084,
+     2
+    ],
+    [
+     370.9,
+     1084,
+     2
+    ],
+    [
+     519.5,
+     1084,
+     2
+    ],
+    [
+     216.6,
+     1200,
+     2
+    ],
+    [
+     545.3,
+     1200,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 4,
+  "treeBoard": 4222,
+  "best": {
+   "damage": 12,
+   "totalHealth": 12,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 1
+  },
+  "order": 2199
+ },
+ {
+  "id": "tree-abefd3ef411d336f",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     627,
+     210,
+     1
+    ],
+    [
+     132.8,
+     958,
+     1
+    ],
+    [
+     72.8,
+     1084,
+     2
+    ],
+    [
+     519.5,
+     1084,
+     1
+    ],
+    [
+     143.2,
+     1210,
+     2
+    ],
+    [
+     366.9,
+     1210,
+     2
+    ],
+    [
+     645.4,
+     1210,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 4,
+  "treeBoard": 4223,
+  "best": {
+   "damage": 11,
+   "totalHealth": 11,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 1
+  },
+  "order": 2200
+ },
+ {
   "id": "tree-4323f32cfc3fb0c6",
   "scene": {
    "balls": 1,
