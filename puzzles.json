@@ -130351,6 +130351,66 @@
   "order": 2779
  },
  {
+  "id": "tree-aaab926b76a9eacd",
+  "scene": {
+   "balls": 1,
+   "blocks": [
+    [
+     502,
+     414,
+     1
+    ],
+    [
+     627,
+     210,
+     1
+    ],
+    [
+     155.4,
+     1084,
+     1
+    ],
+    [
+     354.2,
+     1084,
+     1
+    ],
+    [
+     569.6,
+     1084,
+     1
+    ],
+    [
+     181.8,
+     1210,
+     2
+    ],
+    [
+     342.8,
+     1210,
+     2
+    ],
+    [
+     568.6,
+     1210,
+     2
+    ]
+   ],
+   "pickups": []
+  },
+  "source": "tree",
+  "turn": 4,
+  "treeBoard": 5500,
+  "best": {
+   "damage": 11,
+   "totalHealth": 11,
+   "cleared": true,
+   "aimsTried": 3905,
+   "clearingAims": 1
+  },
+  "order": 2780
+ },
+ {
   "id": "tree-4323f32cfc3fb0c6",
   "scene": {
    "balls": 1,
