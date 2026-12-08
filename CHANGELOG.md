@@ -1,5 +1,9 @@
 # Changes
 
+## 2.5.0 (7 Dec 2026)
+- Install or share the game from the main menu. Share Game does not include saved progress.
+- The first online visit prepares the app for offline play; updates leave other apps' caches alone.
+
 ## 2.4.0 (1 Dec 2026)
 - Each land on the map is now more than twice as tall, so the scenery stretches much higher
 

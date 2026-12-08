@@ -171,6 +171,45 @@
     catch (e) { note.textContent = "Copy this link and open it on your other device:"; $("progress-text").hidden = false; $("progress-text").value = link; $("progress-text").select(); }
   }
 
+  const PUBLIC_GAME = "https://jaxsondez93-arch.github.io/ballz-daily-puzzle/";
+  let installPrompt = null;
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    installPrompt = event;
+  });
+  window.addEventListener("appinstalled", () => { $("home-install").hidden = true; });
+
+  async function installGame() {
+    if (!installPrompt) {
+      $("install-note").textContent = "In your browser menu, choose Install app or Add to Home Screen where available.";
+      return;
+    }
+    const pending = installPrompt;
+    installPrompt = null;
+    await pending.prompt();
+  }
+
+  async function shareGame() {
+    const note = $("share-note"), input = $("share-text");
+    input.hidden = true;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "Outshoot", text: "One shot per level. Can you clear the board?", url: PUBLIC_GAME });
+        note.textContent = "";
+        return;
+      } catch (error) { if (error.name === "AbortError") return; }
+    }
+    try {
+      await navigator.clipboard.writeText(PUBLIC_GAME);
+      note.textContent = "Game link copied. Your progress is not included.";
+    } catch (error) {
+      note.textContent = "Copy this public game link:";
+      input.hidden = false;
+      input.value = PUBLIC_GAME;
+      input.select();
+    }
+  }
+
   function renderHome() {
     const earned = PUZZLES.reduce((s, p) => s + starsFor(savedResult(p.id), p.best), 0);
     $("home-star-total").textContent = `${earned} of ${PUZZLES.length * 3} stars`;
@@ -204,6 +243,10 @@
     $("home-play-today").addEventListener("click", () => whenReady(() => { location.hash = "#daily"; }));
     $("home-choose").addEventListener("click", () => { location.hash = "#sections"; });
     $("home-progress").addEventListener("click", () => whenReady(shareProgress));
+    $("home-install").hidden = !/^https?:$/.test(location.protocol)
+      || window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    $("home-install").addEventListener("click", installGame);
+    $("home-share").addEventListener("click", shareGame);
     $("sections-back").addEventListener("click", () => { location.hash = "#menu"; });
     $("map-back").addEventListener("click", () => { location.hash = "#sections"; });
     $("game-back").addEventListener("click", () => whenReady(() => { location.hash = location.hash === "#daily" ? "#menu" : "#section-" + worldOf(SELECTED_INDEX).balls; }));

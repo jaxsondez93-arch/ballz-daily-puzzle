@@ -1,23 +1,43 @@
-/* Lets the installed app open with no connection (the game assets, the puzzle list, everything already
-   visited) -- network first so a visitor who's online always gets the current puzzle rotation, falling back
-   to whatever was cached the last time this exact file was fetched. */
-const CACHE = "outshoot-v17"; // bump this on any deploy that changes how files reference each other --
-// "network first" still means an in-flight page can serve one fetch from the new deploy and another from
-// whatever this cache already held, mixing an old file with a new one. Bumping it forces every file to be
-// refetched together instead of serving that stale mix (confirmed: an old parallax.js paired with a new
-// index.html reproduced a moving-ground, missing-clouds report that the current code doesn't have).
+const scope = new URL(self.registration.scope);
+const prefix = "outshoot:" + scope.href + ":";
+const cacheName = prefix + "19";
+const offlineFiles = [
+  "index.html", "manifest.webmanifest", "privacy.html", "version.json", "puzzles.json",
+  "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-192.png?v=18", "icon-512.png?v=18",
+  "parallax.js?v=18", "scenery.js?v=18", "board.js?v=18", "app.js?v=19",
+  "physics/box2d.js?v=18", "physics/sim.js?v=18", "physics/engine_constants.json",
+];
 
-self.addEventListener("install", (e) => { self.skipWaiting(); });
-self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));
-  self.clients.claim();
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(offlineFiles)).then(() => self.skipWaiting()));
 });
 
-self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(
-    fetch(e.request)
-      .then((res) => { if (res.ok) caches.open(CACHE).then((c) => c.put(e.request, res.clone())); return res; })
-      .catch(() => caches.match(e.request))
-  );
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((key) => key.startsWith(prefix) && key !== cacheName).map((key) => caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
+
+  const network = fetch(request);
+  event.waitUntil(network.then((response) => {
+    if (!response.ok) return;
+    const copy = response.clone();
+    return caches.open(cacheName).then((cache) => cache.put(request, copy));
+  }).catch(() => { /* No background cache write is needed when offline. */ }));
+  event.respondWith(network.catch(async () => {
+    const cache = await caches.open(cacheName);
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    if (request.mode === "navigate" && (url.pathname === scope.pathname || url.pathname === scope.pathname + "index.html")) {
+      return await cache.match("index.html") || Response.error();
+    }
+    return Response.error();
+  }));
 });
